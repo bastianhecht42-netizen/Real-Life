@@ -4,6 +4,49 @@ local RS=game:GetService("ReplicatedStorage")
 local UIS=game:GetService("UserInputService")
 local player=Players.LocalPlayer
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
+-- Fly controller runs for every player so an admin can enable it on a target.
+local RunService=game:GetService("RunService")
+local flying=false
+local flyConnection=nil
+local function setFly(enabled)
+    flying=enabled
+    if flyConnection then flyConnection:Disconnect(); flyConnection=nil end
+    local character=player.Character
+    local root=character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid then return end
+    if enabled then
+        local velocity=Instance.new("BodyVelocity")
+        velocity.Name="RealLifeAdminFly"
+        velocity.MaxForce=Vector3.new(1000000,1000000,1000000)
+        velocity.Velocity=Vector3.zero
+        velocity.Parent=root
+        flyConnection=RunService.RenderStepped:Connect(function()
+            if not root.Parent or not humanoid.Parent then
+                setFly(false)
+                return
+            end
+            local camera=workspace.CurrentCamera
+            local move=humanoid.MoveDirection
+            local vertical=0
+            if UIS:IsKeyDown(Enum.KeyCode.Space) or humanoid.Jump then vertical=1 end
+            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then vertical=-1 end
+            local direction=Vector3.new(move.X,0,move.Z)
+            if camera and direction.Magnitude>0 then
+                direction=(camera.CFrame.RightVector*move:Dot(camera.CFrame.RightVector)+camera.CFrame.LookVector*move:Dot(camera.CFrame.LookVector))
+            end
+            velocity.Velocity=direction+Vector3.new(0,vertical,0)
+            if velocity.Velocity.Magnitude>0 then velocity.Velocity=velocity.Velocity.Unit*55 end
+        end)
+    end
+end
+player:GetAttributeChangedSignal("AdminFlyEnabled"):Connect(function()
+    setFly(player:GetAttribute("AdminFlyEnabled")==true)
+end)
+player.CharacterAdded:Connect(function()
+    if flying then task.wait(0.5); setFly(true) end
+end)
+if player:GetAttribute("AdminFlyEnabled")==true then setFly(true) end
 local ok,state=pcall(function() return remotes.GetAdminState:InvokeServer() end)
 if not ok or not state or not state.IsAdmin then return end
 local gui=Instance.new("ScreenGui"); gui.Name="RealLifeAdmin"; gui.ResetOnSpawn=false; gui.Parent=player:WaitForChild("PlayerGui")
@@ -36,28 +79,3 @@ button("Fahrzeug geben",10,"GiveVehicle")
 button("Zu Spieler teleport.",11,"Teleport")
 open.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
 remotes.AdminResult.OnClientEvent:Connect(function(result) if result.Success then print("[Real Life Admin] "..result.Action.." -> "..result.Target) end end)
--- Basic mobile/keyboard fly controller: toggled by server attribute.
-local flying=false
-local connection
-local function setFly(enabled)
-    flying=enabled
-    if connection then connection:Disconnect(); connection=nil end
-    local char=player.Character; local root=char and char:FindFirstChild("HumanoidRootPart")
-    if not root then return end
-    if enabled then
-        local bv=Instance.new("BodyVelocity"); bv.Name="RealLifeAdminFly"; bv.MaxForce=Vector3.new(1e6,1e6,1e6); bv.Velocity=Vector3.zero; bv.Parent=root
-        connection=game:GetService("RunService").RenderStepped:Connect(function()
-            local camera=workspace.CurrentCamera; local move=Vector3.zero
-            if UIS:IsKeyDown(Enum.KeyCode.W) then move+=camera.CFrame.LookVector end
-            if UIS:IsKeyDown(Enum.KeyCode.S) then move-=camera.CFrame.LookVector end
-            if UIS:IsKeyDown(Enum.KeyCode.A) then move-=camera.CFrame.RightVector end
-            if UIS:IsKeyDown(Enum.KeyCode.D) then move+=camera.CFrame.RightVector end
-            if UIS:IsKeyDown(Enum.KeyCode.Space) then move+=Vector3.yAxis end
-            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then move-=Vector3.yAxis end
-            bv.Velocity=move.Magnitude>0 and move.Unit*55 or Vector3.zero
-        end)
-    else
-        local old=root:FindFirstChild("RealLifeAdminFly"); if old then old:Destroy() end
-    end
-end
-player:GetAttributeChangedSignal("AdminFlyEnabled"):Connect(function() setFly(player:GetAttribute("AdminFlyEnabled")==true) end)
