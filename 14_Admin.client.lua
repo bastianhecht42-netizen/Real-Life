@@ -57,7 +57,7 @@ command("Fahrzeug geben","GiveVehicle",true); command("Heilen","Heal",false)
 command("Wiederbeleben","Revive",false); command("Einfrieren","Freeze",false)
 command("Fliegen an / aus","Fly",false); command("Unsichtbar","Invisible",false)
 command("Spieler kicken","Kick",false); command("Zu Spieler teleportieren","Teleport",false)
-command("Wetter setzen","Weather",true); command("Servernachricht","Announce",true)
+command("Wetter setzen","Weather",true); command("Servernachricht","Announce",true); command("Diagnose starten","Diagnostics",false)
 local function setSpectate(targetPlayer)
     local camera=workspace.CurrentCamera
     if not camera then return end
