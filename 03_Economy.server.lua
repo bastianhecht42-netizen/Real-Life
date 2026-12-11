@@ -1,43 +1,83 @@
--- Real Life | Cash, bank transfers and account state
-local Players = game:GetService("Players")
-local RS = game:GetService("ReplicatedStorage")
-local remotes = RS:WaitForChild("RealLife"):WaitForChild("Remotes")
+-- Real Life | Server-authoritative cash, bank transfers and account state
+local Players=game:GetService("Players")
+local RS=game:GetService("ReplicatedStorage")
+local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
+local lastAction={}
+local MAX_TRANSACTION=1000000
+local ACTION_COOLDOWN=0.35
 local function account(player)
-    local stats = player:FindFirstChild("leaderstats")
-    return stats and stats:FindFirstChild("Cash"), stats and stats:FindFirstChild("Bank")
+    local stats=player:FindFirstChild("leaderstats")
+    return stats and stats:FindFirstChild("Cash"),stats and stats:FindFirstChild("Bank")
 end
-local function notify(player, message)
-    remotes.Notify:FireClient(player, tostring(message))
+local function notify(player,message)
+    remotes.Notify:FireClient(player,tostring(message))
 end
 local function state(player)
-    local cash, bank = account(player)
-    if cash and bank then remotes.MoneyStateUpdated:FireClient(player, {Cash=cash.Value, Bank=bank.Value}) end
+    local cash,bank=account(player)
+    if cash and bank then
+        local payload={Cash=cash.Value,Bank=bank.Value}
+        remotes.MoneyStateUpdated:FireClient(player,payload)
+        local events=game:GetService("ServerStorage"):FindFirstChild("RealLife")
+        local changed=events and events:FindFirstChild("Events") and events.Events:FindFirstChild("MoneyChanged")
+        if changed then changed:Fire(player,payload) end
+    end
 end
-remotes.GetMoneyState.OnServerInvoke = function(player)
-    local cash, bank = account(player)
+remotes.GetMoneyState.OnServerInvoke=function(player)
+    local cash,bank=account(player)
     if not cash or not bank then return nil end
-    return {Cash=cash.Value, Bank=bank.Value}
+    return {Cash=cash.Value,Bank=bank.Value}
 end
-remotes.MoneyAction.OnServerEvent:Connect(function(player, action, amount, targetName)
-    if type(action) ~= "string" then return end
-    amount = math.floor(tonumber(amount) or 0)
-    if amount <= 0 or amount > 1000000 then return end
-    local cash, bank = account(player)
-    if not cash or not bank then return end
-    if action == "Deposit" and cash.Value >= amount then
-        cash.Value -= amount; bank.Value += amount
-    elseif action == "Withdraw" and bank.Value >= amount then
-        bank.Value -= amount; cash.Value += amount
-    elseif action == "Transfer" and type(targetName) == "string" then
-        local target
-        for _, p in ipairs(Players:GetPlayers()) do
-            if string.lower(p.Name) == string.lower(targetName) then target = p; break end
+remotes.MoneyAction.OnServerEvent:Connect(function(player,action,amount,targetName)
+    if type(action)~="string" then return end
+    local now=os.clock()
+    if now-(lastAction[player] or 0)<ACTION_COOLDOWN then return end
+    lastAction[player]=now
+    amount=tonumber(amount)
+    if not amount or amount~=amount or amount==math.huge or amount==-math.huge then
+        notify(player,"Bitte gib einen gültigen Betrag ein.")
+        return
+    end
+    amount=math.floor(amount)
+    if amount<=0 or amount>MAX_TRANSACTION then
+        notify(player,"Der Betrag muss zwischen 1 und "..MAX_TRANSACTION.." € liegen.")
+        return
+    end
+    local cash,bank=account(player)
+    if not cash or not bank then notify(player,"Dein Konto ist noch nicht bereit."); return end
+    if action=="Deposit" then
+        if cash.Value<amount then notify(player,"Nicht genug Bargeld."); return end
+        cash.Value-=amount
+        bank.Value+=amount
+        notify(player,amount.." € eingezahlt.")
+    elseif action=="Withdraw" then
+        if bank.Value<amount then notify(player,"Nicht genug Guthaben auf dem Konto."); return end
+        bank.Value-=amount
+        cash.Value+=amount
+        notify(player,amount.." € abgehoben.")
+    elseif action=="Transfer" then
+        if type(targetName)~="string" or #targetName<1 or #targetName>20 then
+            notify(player,"Bitte gib einen gültigen Spielernamen ein.")
+            return
         end
-        local _, targetBank = target and account(target)
-        if target and target ~= player and bank.Value >= amount and targetBank then
-            bank.Value -= amount; targetBank.Value += amount
-            state(target); notify(target, amount .. " € wurden überwiesen.")
-        else notify(player, "Überweisung nicht möglich.") end
-    else notify(player, "Aktion nicht möglich.") end
+        local target
+        for _,candidate in ipairs(Players:GetPlayers()) do
+            if string.lower(candidate.Name)==string.lower(targetName) then target=candidate; break end
+        end
+        local _,targetBank=target and account(target)
+        if not target or target==player or not targetBank then
+            notify(player,"Empfänger nicht gefunden oder nicht verfügbar.")
+            return
+        end
+        if bank.Value<amount then notify(player,"Nicht genug Guthaben auf dem Konto."); return end
+        bank.Value-=amount
+        targetBank.Value+=amount
+        state(target)
+        notify(target,amount.." € wurden dir überwiesen.")
+        notify(player,amount.." € an "..target.Name.." überwiesen.")
+    else
+        notify(player,"Unbekannte Bankaktion.")
+        return
+    end
     state(player)
 end)
+Players.PlayerRemoving:Connect(function(player) lastAction[player]=nil end)
