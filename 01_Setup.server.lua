@@ -102,3 +102,29 @@ for _, remote in ipairs(remotes:GetChildren()) do
     end
 end
 
+
+
+-- Runtime integrity checks and shared configuration for connected systems.
+local config = getOrCreate(shared, "Folder", "Configuration")
+getOrCreate(config, "NumberValue", "AutosaveSeconds").Value = 10
+getOrCreate(config, "IntValue", "MaximumAccountBalance").Value = 2000000000
+getOrCreate(config, "IntValue", "MaximumInventoryStack").Value = 999
+getOrCreate(config, "NumberValue", "InteractionDistance").Value = 10
+local healthFunction = getOrCreate(serverFunctions, "BindableFunction", "GetSystemHealth")
+healthFunction.OnInvoke = function()
+    local report = {Ready = shared.SystemsReady.Value, Remotes = 0, ServerEvents = 0, ServerFunctions = 0}
+    for _, object in ipairs(remotes:GetChildren()) do
+        if object:IsA("RemoteEvent") or object:IsA("RemoteFunction") then report.Remotes += 1 end
+    end
+    for _, object in ipairs(serverEvents:GetChildren()) do
+        if object:IsA("BindableEvent") then report.ServerEvents += 1 end
+    end
+    for _, object in ipairs(serverFunctions:GetChildren()) do
+        if object:IsA("BindableFunction") then report.ServerFunctions += 1 end
+    end
+    return report
+end
+for _, remote in ipairs(remotes:GetChildren()) do
+    if remote:IsA("RemoteEvent") or remote:IsA("RemoteFunction") then remote:SetAttribute("RealLifeManaged", true) end
+end
+
