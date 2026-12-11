@@ -66,8 +66,8 @@ local function snapshot(player)
     if okH and type(houses) == "table" then data.OwnedHouses = houses end
     data.OwnedVehicles = {}
     for attr, value in pairs(player:GetAttributes()) do
-        if string.sub(attr, 1, 14) == "OwnedVehicle_" and value == true then
-            data.OwnedVehicles[string.sub(attr, 15)] = true
+        if string.sub(attr, 1, 13) == "OwnedVehicle_" and value == true then
+            data.OwnedVehicles[string.sub(attr, 14)] = true
         end
     end
     return copyTable(data)
