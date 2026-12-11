@@ -27,3 +27,22 @@ local despawn=Instance.new("TextButton"); despawn.AnchorPoint=Vector2.new(0.5,1)
 despawn.MouseButton1Click:Connect(function() remotes.VehicleAction:FireServer("Despawn","Kleinwagen") end)
 open.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
 close.MouseButton1Click:Connect(function() panel.Visible=false end)
+
+
+-- Server state feedback prevents the garage from implying that a purchase always succeeded.
+local vehicleStatus = Instance.new("TextLabel")
+vehicleStatus.Name = "VehicleStatus"
+vehicleStatus.Position = UDim2.fromOffset(14, 50)
+vehicleStatus.Size = UDim2.new(1, -28, 0, 17)
+vehicleStatus.BackgroundTransparency = 1
+vehicleStatus.Text = "Fahrzeugdaten werden geladen ..."
+vehicleStatus.TextColor3 = Color3.fromRGB(155, 178, 205)
+vehicleStatus.Font = Enum.Font.Gotham
+vehicleStatus.TextSize = 10
+vehicleStatus.TextXAlignment = Enum.TextXAlignment.Left
+vehicleStatus.Parent = panel
+remotes.VehicleStateUpdated.OnClientEvent:Connect(function(data)
+    if type(data) ~= "table" then return end
+    vehicleStatus.Text = data.Spawned and "Ein Fahrzeug ist aktuell ausgeparkt." or "Kein Fahrzeug ausgeparkt."
+end)
+
