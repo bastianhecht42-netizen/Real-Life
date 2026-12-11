@@ -7,6 +7,7 @@ local garage=workspace:FindFirstChild("RealLifeVehicles") or Instance.new("Folde
 garage.Name="RealLifeVehicles"; garage.Parent=workspace
 local catalog={Kleinwagen=18000,Sportwagen=85000,SUV=52000,Limousine=43000}
 local spawned={}
+local publishVehicle
 local function isValidModel(model) return type(model)=="string" and catalog[model]~=nil end
 local function getBank(player)
     local stats=player:FindFirstChild("leaderstats")
@@ -96,7 +97,7 @@ end)
 -- Vehicle lifecycle safeguards and integration notifications.
 local serverRoot = ServerStorage:WaitForChild("RealLife")
 local vehicleChanged = serverRoot.Events:FindFirstChild("VehicleChanged")
-local function publishVehicle(player, modelName, action)
+publishVehicle = function(player, modelName, action)
     if vehicleChanged and vehicleChanged:IsA("BindableEvent") then
         vehicleChanged:Fire(player, modelName, action)
     end
