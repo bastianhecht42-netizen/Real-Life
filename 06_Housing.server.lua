@@ -47,3 +47,65 @@ Players.PlayerAdded:Connect(function(p)
     end)
 end)
 Players.PlayerRemoving:Connect(function(p) owned[p]=nil end)
+
+
+-- Property permission query for door scripts; admins do not receive an ownership bypass.
+local ServerStorage = game:GetService("ServerStorage")
+local serverRoot = ServerStorage:WaitForChild("RealLife")
+local accessQuery = serverRoot.Functions:FindFirstChild("CanAccessProperty")
+if not accessQuery then
+    accessQuery = Instance.new("BindableFunction")
+    accessQuery.Name = "CanAccessProperty"
+    accessQuery.Parent = serverRoot.Functions
+end
+accessQuery.OnInvoke = function(player, propertyName)
+    if not player or player.Parent ~= Players or type(propertyName) ~= "string" then return false end
+    if not catalog[propertyName] then return false end
+    return owned[player] ~= nil and owned[player][propertyName] == true
+end
+local function publishPropertyState(player)
+    if player and player.Parent == Players then
+        player:SetAttribute("OwnedPropertyCount", owned[player] and #((function()
+            local names = {}
+            for name, value in pairs(owned[player]) do if value == true then table.insert(names, name) end end
+            return names
+        end)()) or 0)
+        send(player)
+    end
+end
+for _, player in ipairs(Players:GetPlayers()) do
+    task.defer(publishPropertyState, player)
+end
+
+
+
+-- Property permission query for door scripts; admins do not receive an ownership bypass.
+local ServerStorage = game:GetService("ServerStorage")
+local serverRoot = ServerStorage:WaitForChild("RealLife")
+local accessQuery = serverRoot.Functions:FindFirstChild("CanAccessProperty")
+if not accessQuery then
+    accessQuery = Instance.new("BindableFunction")
+    accessQuery.Name = "CanAccessProperty"
+    accessQuery.Parent = serverRoot.Functions
+end
+accessQuery.OnInvoke = function(player, propertyName)
+    if not player or player.Parent ~= Players or type(propertyName) ~= "string" then return false end
+    if not catalog[propertyName] then return false end
+    return owned[player] ~= nil and owned[player][propertyName] == true
+end
+local function updateOwnedCount(player)
+    local total = 0
+    for _, isOwned in pairs(owned[player] or {}) do
+        if isOwned == true then total += 1 end
+    end
+    player:SetAttribute("OwnedPropertyCount", total)
+end
+for _, player in ipairs(Players:GetPlayers()) do
+    task.defer(function()
+        if player.Parent == Players then
+            updateOwnedCount(player)
+            send(player)
+        end
+    end)
+end
+

@@ -21,8 +21,8 @@ local function setFly(enabled)
         if not root.Parent or not humanoid.Parent then setFly(false); return end
         local move=humanoid.MoveDirection
         local vertical=0
-        if UIS:IsKeyDown(Enum.KeyCode.Space) or humanoid.Jump then vertical=1 end
-        if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then vertical=-1 end
+        if UIS:IsKeyDown(Enum.KeyCode.Space) or humanoid.Jump or player:GetAttribute("AdminFlyUp")==true then vertical=1 end
+        if UIS:IsKeyDown(Enum.KeyCode.LeftControl) or player:GetAttribute("AdminFlyDown")==true then vertical=-1 end
         local velocity=Vector3.new(move.X,0,move.Z)+Vector3.new(0,vertical,0)
         flyVelocity.Velocity=velocity.Magnitude>0 and velocity.Unit*55 or Vector3.zero
     end)
@@ -92,3 +92,40 @@ remotes.AdminResult.OnClientEvent:Connect(function(result)
 end)
 toggle.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
 close.MouseButton1Click:Connect(function() panel.Visible=false end)
+
+
+-- Touch-friendly vertical flight controls for phones and tablets.
+local function createFlightButton(textValue, position, attribute)
+    local button = Instance.new("TextButton")
+    button.Name = "Flight" .. attribute
+    button.Position = position
+    button.Size = UDim2.fromOffset(48, 42)
+    button.Text = textValue
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 16
+    button.BackgroundColor3 = Color3.fromRGB(38, 65, 91)
+    button.Visible = false
+    button.Parent = gui
+    round(button, 10)
+    button.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            player:SetAttribute("AdminFly" .. attribute, true)
+        end
+    end)
+    button.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            player:SetAttribute("AdminFly" .. attribute, false)
+        end
+    end)
+    return button
+end
+local flyUpButton = createFlightButton("▲", UDim2.new(1, -62, 0.48, -46), "Up")
+local flyDownButton = createFlightButton("▼", UDim2.new(1, -62, 0.48, 4), "Down")
+local function refreshFlightButtons()
+    flyUpButton.Visible = flying
+    flyDownButton.Visible = flying
+end
+player:GetAttributeChangedSignal("AdminFlyEnabled"):Connect(refreshFlightButtons)
+refreshFlightButtons()
+

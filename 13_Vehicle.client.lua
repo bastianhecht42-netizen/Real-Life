@@ -10,7 +10,7 @@ local panel=Instance.new("Frame"); panel.AnchorPoint=Vector2.new(1,1); panel.Pos
 local limit=Instance.new("UISizeConstraint"); limit.MaxSize=Vector2.new(360,390); limit.MinSize=Vector2.new(270,330); limit.Parent=panel
 local title=Instance.new("TextLabel"); title.Position=UDim2.fromOffset(14,8); title.Size=UDim2.new(1,-60,0,30); title.BackgroundTransparency=1; title.Text="GARAGE  /  FAHRZEUGE"; title.TextXAlignment=Enum.TextXAlignment.Left; title.TextColor3=Color3.new(1,1,1); title.Font=Enum.Font.GothamBold; title.TextSize=14; title.Parent=panel
 local close=Instance.new("TextButton"); close.Position=UDim2.new(1,-42,0,7); close.Size=UDim2.fromOffset(30,30); close.Text="×"; close.Font=Enum.Font.GothamBold; close.TextSize=20; close.TextColor3=Color3.new(1,1,1); close.BackgroundColor3=Color3.fromRGB(48,58,74); close.Parent=panel; round(close,9)
-local desc=Instance.new("TextLabel"); desc.Position=UDim2.fromOffset(14,38); desc.Size=UDim2.new(1,-28,0,30); desc.BackgroundTransparency=1; desc.Text="Kaufe ein Fahrzeug oder parke es in der Stadt aus."; desc.TextWrapped=true; desc.TextXAlignment=Enum.TextXAlignment.Left; desc.TextColor3=Color3.fromRGB(160,177,198); desc.Font=Enum.Font.Gotham; desc.TextSize=10; desc.Parent=panel
+local desc=Instance.new("TextLabel"); desc.Position=UDim2.fromOffset(14,38); desc.Size=UDim2.new(1,-28,0,18); desc.BackgroundTransparency=1; desc.Text="Kaufe ein Fahrzeug oder parke es in der Stadt aus."; desc.TextWrapped=true; desc.TextXAlignment=Enum.TextXAlignment.Left; desc.TextColor3=Color3.fromRGB(160,177,198); desc.Font=Enum.Font.Gotham; desc.TextSize=10; desc.Parent=panel
 local list=Instance.new("ScrollingFrame"); list.Position=UDim2.fromOffset(10,74); list.Size=UDim2.new(1,-20,1,-126); list.BackgroundTransparency=1; list.BorderSizePixel=0; list.ScrollBarThickness=4; list.AutomaticCanvasSize=Enum.AutomaticSize.Y; list.CanvasSize=UDim2.new(); list.Parent=panel
 local layout=Instance.new("UIListLayout"); layout.Padding=UDim.new(0,7); layout.Parent=list
 local function addVehicle(name,price)
@@ -27,3 +27,22 @@ local despawn=Instance.new("TextButton"); despawn.AnchorPoint=Vector2.new(0.5,1)
 despawn.MouseButton1Click:Connect(function() remotes.VehicleAction:FireServer("Despawn","Kleinwagen") end)
 open.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
 close.MouseButton1Click:Connect(function() panel.Visible=false end)
+
+
+-- Server state feedback prevents the garage from implying that a purchase always succeeded.
+local vehicleStatus = Instance.new("TextLabel")
+vehicleStatus.Name = "VehicleStatus"
+vehicleStatus.Position = UDim2.fromOffset(14, 57)
+vehicleStatus.Size = UDim2.new(1, -28, 0, 17)
+vehicleStatus.BackgroundTransparency = 1
+vehicleStatus.Text = "Fahrzeugdaten werden geladen ..."
+vehicleStatus.TextColor3 = Color3.fromRGB(155, 178, 205)
+vehicleStatus.Font = Enum.Font.Gotham
+vehicleStatus.TextSize = 10
+vehicleStatus.TextXAlignment = Enum.TextXAlignment.Left
+vehicleStatus.Parent = panel
+remotes.VehicleStateUpdated.OnClientEvent:Connect(function(data)
+    if type(data) ~= "table" then return end
+    vehicleStatus.Text = data.Spawned and "Ein Fahrzeug ist aktuell ausgeparkt." or "Kein Fahrzeug ausgeparkt."
+end)
+

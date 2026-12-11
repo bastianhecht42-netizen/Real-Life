@@ -7,6 +7,7 @@ local garage=workspace:FindFirstChild("RealLifeVehicles") or Instance.new("Folde
 garage.Name="RealLifeVehicles"; garage.Parent=workspace
 local catalog={Kleinwagen=18000,Sportwagen=85000,SUV=52000,Limousine=43000}
 local spawned={}
+local publishVehicle
 local function isValidModel(model) return type(model)=="string" and catalog[model]~=nil end
 local function getBank(player)
     local stats=player:FindFirstChild("leaderstats")
@@ -75,10 +76,15 @@ remotes.VehicleAction.OnServerEvent:Connect(function(player,action,model)
             return
         end
         clone:PivotTo(characterRoot.CFrame*CFrame.new(0,0,-18))
+        if root:IsA("BasePart") then pcall(function() root:SetNetworkOwner(player) end) end
+        clone:SetAttribute("VehicleOwnerUserId",player.UserId)
+        clone:SetAttribute("VehicleModel",model)
         spawned[player]=clone
+        publishVehicle(player,model,"Spawn")
         sendState(player)
     elseif action=="Despawn" then
         if spawned[player] then spawned[player]:Destroy(); spawned[player]=nil end
+        publishVehicle(player,model,"Despawn")
         sendState(player)
     end
 end)
@@ -86,3 +92,31 @@ Players.PlayerRemoving:Connect(function(player)
     if spawned[player] then spawned[player]:Destroy() end
     spawned[player]=nil
 end)
+
+
+-- Vehicle lifecycle safeguards and integration notifications.
+local serverRoot = ServerStorage:WaitForChild("RealLife")
+local vehicleChanged = serverRoot.Events:FindFirstChild("VehicleChanged")
+publishVehicle = function(player, modelName, action)
+    if vehicleChanged and vehicleChanged:IsA("BindableEvent") then
+        vehicleChanged:Fire(player, modelName, action)
+    end
+    player:SetAttribute("VehicleSpawned", spawned[player] ~= nil)
+end
+local function removeVehicle(player)
+    local vehicle = spawned[player]
+    if vehicle then
+        spawned[player] = nil
+        vehicle:Destroy()
+        publishVehicle(player, "", "Despawn")
+    end
+end
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterRemoving:Connect(function()
+        removeVehicle(player)
+    end)
+end)
+for _, player in ipairs(Players:GetPlayers()) do
+    player.CharacterRemoving:Connect(function() removeVehicle(player) end)
+end
+

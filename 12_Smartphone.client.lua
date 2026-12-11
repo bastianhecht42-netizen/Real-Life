@@ -121,3 +121,35 @@ remotes.PhoneAction.OnClientEvent:Connect(function(payload)
         render(payload.OpenTab)
     end
 end)
+
+
+-- Keep open phone panels synchronized and show compact feedback after server actions.
+local phoneToast = Instance.new("TextLabel")
+phoneToast.Name = "PhoneToast"
+phoneToast.AnchorPoint = Vector2.new(0.5, 1)
+phoneToast.Position = UDim2.new(0.5, 0, 1, -8)
+phoneToast.Size = UDim2.new(1, -24, 0, 30)
+phoneToast.BackgroundColor3 = Color3.fromRGB(34, 76, 105)
+phoneToast.TextColor3 = Color3.new(1, 1, 1)
+phoneToast.Font = Enum.Font.GothamSemibold
+phoneToast.TextSize = 11
+phoneToast.TextWrapped = true
+phoneToast.Visible = false
+phoneToast.ZIndex = 5
+phoneToast.Parent = panel
+round(phoneToast, 8)
+local toastSequence = 0
+remotes.Notify.OnClientEvent:Connect(function(message)
+    if not panel.Visible or type(message) ~= "string" then return end
+    toastSequence += 1
+    local currentSequence = toastSequence
+    phoneToast.Text = message:sub(1, 100)
+    phoneToast.Visible = true
+    task.delay(2.5, function()
+        if currentSequence == toastSequence then phoneToast.Visible = false end
+    end)
+end)
+remotes.MoneyStateUpdated.OnClientEvent:Connect(function()
+    if panel.Visible and activeTab == "Bank" then task.defer(showBank) end
+end)
+
