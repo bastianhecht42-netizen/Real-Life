@@ -28,7 +28,7 @@ task.spawn(function()
                 local stats = player:FindFirstChild("leaderstats")
                 local bank = stats and stats:FindFirstChild("Bank")
                 if bank then
-                    bank.Value += job.salary
+                    bank.Value = math.min(2000000000,bank.Value + job.salary)
                     remotes.MoneyStateUpdated:FireClient(player,{Cash=stats.Cash.Value,Bank=bank.Value})
                     remotes.Notify:FireClient(player,"Gehalt erhalten: "..job.salary.." €")
                 end
