@@ -28,7 +28,9 @@ Diese Liste beschreibt die nächsten großen Entwicklungsarbeiten. Die Einträge
 - Türen und Garagen mit echter Animation/Bewegung statt nur Transparenz-Umschaltung.
 
 ## 4. Vollständige Shops
-- Standortabhängige Warenkataloge mit Preisen und Bestand.
+- Basis-Shop mit Burger, Wasser, Energy Drink, Medikit und Salatschüssel ist im Smartphone verfügbar; Kauf wird serverseitig geprüft und vom Bankkonto abgezogen.
+- Shop- und ATM-ProximityPrompts können das passende Smartphone-Menü öffnen.
+- Noch offen: Standortabhängige Warenkataloge mit Preisen und Bestand.
 - Kaufmenü mit Menge, Gesamtpreis und Bestätigung.
 - Serverseitige Preis-, Geld-, Mengen- und Inventarprüfung.
 - Artikel werden korrekt ins persistente Inventar übertragen.
@@ -44,14 +46,17 @@ Diese Liste beschreibt die nächsten großen Entwicklungsarbeiten. Die Einträge
 - Netzwerkbesitz, Respawn und Entfernen ohne verwaiste Fahrzeuge testen.
 
 ## 6. Admin: Spieler beobachten
-- Spielerliste mit Name, UserId und Status.
+- Lokale Kamera-Beobachtung eines ausgewählten Spielers ist im Admin-Center vorhanden.
+- Noch offen: Spielerliste mit Name, UserId und Status.
 - Spieler auswählen und Kamera auf dessen Charakter umschalten.
 - Beobachtung sicher beenden und zur eigenen Kamera zurückkehren.
 - Respawn/Verlassen des beobachteten Spielers abfangen.
 - Nur serverseitig autorisierten Admins zugänglich machen.
 
 ## 7. Dauerhafte Admin-Protokolle und Diagnosen
-- Admin-Aktionen mit Actor, Ziel, Aktion, Details und Zeitstempel erfassen.
+- Admin-Aktionen werden mit Actor, Ziel, Aktion, Details und Zeitstempel im DataStore gespeichert (bis zu 150 aktuelle Einträge).
+- Eine Basis-Diagnose zählt Spieler, geladene Profile, Workspace-Objekte, Parts, Models und Remotes.
+- Noch offen: Admin-Dashboard mit Filter/Suche und lesbarer Ereignisliste; umfassendere Systemprüfungen.
 - Persistente Speicherung mit begrenzter Aufbewahrung und Fehlerbehandlung.
 - Admin-Dashboard mit Filter/Suche und lesbarer Ereignisliste.
 - Diagnoseübersicht für Remotes, DataStore, Geld, Inventar, Jobs, Immobilien, Fahrzeuge und Wetter.
