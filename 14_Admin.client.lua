@@ -1,81 +1,94 @@
--- Real Life | Admin dashboard. Server validates every command.
+-- REAL LIFE | Admin command center with local spectate and responsive layout
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local UIS=game:GetService("UserInputService")
 local player=Players.LocalPlayer
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
--- Fly controller runs for every player so an admin can enable it on a target.
 local RunService=game:GetService("RunService")
 local flying=false
-local flyConnection=nil
+local flyConnection
+local flyVelocity
 local function setFly(enabled)
     flying=enabled
     if flyConnection then flyConnection:Disconnect(); flyConnection=nil end
+    if flyVelocity then flyVelocity:Destroy(); flyVelocity=nil end
     local character=player.Character
     local root=character and character:FindFirstChild("HumanoidRootPart")
     local humanoid=character and character:FindFirstChildOfClass("Humanoid")
-    if not root or not humanoid then return end
-    if enabled then
-        local velocity=Instance.new("BodyVelocity")
-        velocity.Name="RealLifeAdminFly"
-        velocity.MaxForce=Vector3.new(1000000,1000000,1000000)
-        velocity.Velocity=Vector3.zero
-        velocity.Parent=root
-        flyConnection=RunService.RenderStepped:Connect(function()
-            if not root.Parent or not humanoid.Parent then
-                setFly(false)
-                return
-            end
-            local camera=workspace.CurrentCamera
-            local move=humanoid.MoveDirection
-            local vertical=0
-            if UIS:IsKeyDown(Enum.KeyCode.Space) or humanoid.Jump then vertical=1 end
-            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then vertical=-1 end
-            local direction=Vector3.new(move.X,0,move.Z)
-            if camera and direction.Magnitude>0 then
-                direction=(camera.CFrame.RightVector*move:Dot(camera.CFrame.RightVector)+camera.CFrame.LookVector*move:Dot(camera.CFrame.LookVector))
-            end
-            velocity.Velocity=direction+Vector3.new(0,vertical,0)
-            if velocity.Velocity.Magnitude>0 then velocity.Velocity=velocity.Velocity.Unit*55 end
-        end)
-    end
+    if not root or not humanoid or not enabled then return end
+    flyVelocity=Instance.new("BodyVelocity"); flyVelocity.Name="RealLifeAdminFly"; flyVelocity.MaxForce=Vector3.new(1e6,1e6,1e6); flyVelocity.Velocity=Vector3.zero; flyVelocity.Parent=root
+    flyConnection=RunService.RenderStepped:Connect(function()
+        if not root.Parent or not humanoid.Parent then setFly(false); return end
+        local move=humanoid.MoveDirection
+        local vertical=0
+        if UIS:IsKeyDown(Enum.KeyCode.Space) or humanoid.Jump then vertical=1 end
+        if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then vertical=-1 end
+        local velocity=Vector3.new(move.X,0,move.Z)+Vector3.new(0,vertical,0)
+        flyVelocity.Velocity=velocity.Magnitude>0 and velocity.Unit*55 or Vector3.zero
+    end)
 end
-player:GetAttributeChangedSignal("AdminFlyEnabled"):Connect(function()
-    setFly(player:GetAttribute("AdminFlyEnabled")==true)
-end)
-player.CharacterAdded:Connect(function()
-    if player:GetAttribute("AdminFlyEnabled")==true then task.wait(0.5); setFly(true) end
-end)
-if player:GetAttribute("AdminFlyEnabled")==true then setFly(true) end
+player:GetAttributeChangedSignal("AdminFlyEnabled"):Connect(function() setFly(player:GetAttribute("AdminFlyEnabled")==true) end)
+player.CharacterAdded:Connect(function() if player:GetAttribute("AdminFlyEnabled")==true then task.wait(0.6); setFly(true) end end)
 local ok,state=pcall(function() return remotes.GetAdminState:InvokeServer() end)
 if not ok or not state or not state.IsAdmin then return end
-local gui=Instance.new("ScreenGui"); gui.Name="RealLifeAdmin"; gui.ResetOnSpawn=false; gui.Parent=player:WaitForChild("PlayerGui")
-local open=Instance.new("TextButton"); open.Size=UDim2.fromOffset(62,42); open.Position=UDim2.fromOffset(14,90); open.Text="ADMIN"; open.Font=Enum.Font.GothamBold; open.TextSize=12; open.BackgroundColor3=Color3.fromRGB(145,55,55); open.TextColor3=Color3.new(1,1,1); open.Parent=gui
-local panel=Instance.new("Frame"); panel.Size=UDim2.fromOffset(310,390); panel.Position=UDim2.new(0,14,0,140); panel.BackgroundColor3=Color3.fromRGB(19,23,32); panel.Visible=false; panel.Parent=gui
-Instance.new("UICorner",panel).CornerRadius=UDim.new(0,12)
-local title=Instance.new("TextLabel"); title.Size=UDim2.new(1,0,0,42); title.BackgroundTransparency=1; title.Text="REAL LIFE • ADMIN"; title.Font=Enum.Font.GothamBold; title.TextColor3=Color3.new(1,1,1); title.Parent=panel
-local function field(y,placeholder)
-    local t=Instance.new("TextBox"); t.Size=UDim2.new(1,-20,0,34); t.Position=UDim2.fromOffset(10,y); t.PlaceholderText=placeholder; t.Text=""; t.ClearTextOnFocus=false
-    t.BackgroundColor3=Color3.fromRGB(35,43,57); t.TextColor3=Color3.new(1,1,1); t.Parent=panel; return t
+local gui=Instance.new("ScreenGui"); gui.Name="RealLifeAdmin"; gui.ResetOnSpawn=false; gui.DisplayOrder=30; gui.Parent=player:WaitForChild("PlayerGui")
+local function round(o,r) local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r or 10); c.Parent=o end
+local toggle=Instance.new("TextButton"); toggle.Position=UDim2.fromOffset(12,90); toggle.Size=UDim2.fromOffset(66,42); toggle.Text="ADMIN"; toggle.Font=Enum.Font.GothamBold; toggle.TextSize=11; toggle.TextColor3=Color3.new(1,1,1); toggle.BackgroundColor3=Color3.fromRGB(142,55,61); toggle.Parent=gui; round(toggle,10)
+local panel=Instance.new("Frame"); panel.Position=UDim2.fromOffset(12,140); panel.Size=UDim2.new(0.9,0,0.72,0); panel.BackgroundColor3=Color3.fromRGB(14,20,30); panel.Visible=false; panel.Parent=gui; round(panel,16)
+local size=Instance.new("UISizeConstraint"); size.MaxSize=Vector2.new(410,610); size.MinSize=Vector2.new(280,390); size.Parent=panel
+local heading=Instance.new("TextLabel"); heading.Position=UDim2.fromOffset(14,8); heading.Size=UDim2.new(1,-58,0,30); heading.BackgroundTransparency=1; heading.Text="REAL LIFE  /  ADMIN CENTER"; heading.TextColor3=Color3.new(1,1,1); heading.TextXAlignment=Enum.TextXAlignment.Left; heading.Font=Enum.Font.GothamBold; heading.TextSize=13; heading.Parent=panel
+local close=Instance.new("TextButton"); close.Position=UDim2.new(1,-42,0,7); close.Size=UDim2.fromOffset(30,30); close.Text="×"; close.Font=Enum.Font.GothamBold; close.TextSize=20; close.TextColor3=Color3.new(1,1,1); close.BackgroundColor3=Color3.fromRGB(48,58,74); close.Parent=panel; round(close,8)
+local target=Instance.new("TextBox"); target.Position=UDim2.fromOffset(12,46); target.Size=UDim2.new(1,-24,0,34); target.PlaceholderText="Spielername (leer = du)"; target.Text=""; target.ClearTextOnFocus=false; target.Font=Enum.Font.Gotham; target.TextSize=12; target.TextColor3=Color3.new(1,1,1); target.BackgroundColor3=Color3.fromRGB(32,43,59); target.Parent=panel; round(target,8)
+local value=Instance.new("TextBox"); value.Position=UDim2.fromOffset(12,86); value.Size=UDim2.new(1,-24,0,34); value.PlaceholderText="Betrag, Item, Fahrzeug, Wetter oder Nachricht"; value.Text=""; value.ClearTextOnFocus=false; value.Font=Enum.Font.Gotham; value.TextSize=11; value.TextColor3=Color3.new(1,1,1); value.BackgroundColor3=Color3.fromRGB(32,43,59); value.Parent=panel; round(value,8)
+local status=Instance.new("TextLabel"); status.Position=UDim2.fromOffset(12,126); status.Size=UDim2.new(1,-24,0,24); status.BackgroundTransparency=1; status.Text="Admin verbunden • Owner: "..tostring(state.Owner or "Admin"); status.TextColor3=Color3.fromRGB(145,190,165); status.TextXAlignment=Enum.TextXAlignment.Left; status.Font=Enum.Font.Gotham; status.TextSize=10; status.Parent=panel
+local scroll=Instance.new("ScrollingFrame"); scroll.Position=UDim2.fromOffset(10,154); scroll.Size=UDim2.new(1,-20,1,-164); scroll.BackgroundTransparency=1; scroll.BorderSizePixel=0; scroll.ScrollBarThickness=4; scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y; scroll.CanvasSize=UDim2.new(); scroll.Parent=panel
+local grid=Instance.new("UIGridLayout"); grid.CellSize=UDim2.new(0.5,-5,0,38); grid.CellPadding=UDim2.fromOffset(7,7); grid.SortOrder=Enum.SortOrder.LayoutOrder; grid.Parent=scroll
+local function command(label,action,usesValue)
+    local b=Instance.new("TextButton"); b.Text=label; b.TextWrapped=true; b.Font=Enum.Font.GothamSemibold; b.TextSize=11; b.TextColor3=Color3.new(1,1,1); b.BackgroundColor3=Color3.fromRGB(39,57,78); b.Parent=scroll; round(b,8)
+    b.MouseButton1Click:Connect(function()
+        local raw=value.Text
+        local payload=usesValue and (tonumber(raw) or raw) or raw
+        remotes.AdminAction:FireServer(action,target.Text,payload)
+        status.Text="Befehl gesendet: "..label
+    end)
 end
-local target=field(46,"Spielername (leer = du)")
-local amount=field(86,"Betrag / Nachricht / Wetter")
-local function button(text,y,action,value)
-    local b=Instance.new("TextButton"); b.Size=UDim2.new(0.47,0,0,36); b.Position=UDim2.new((y%2==0) and 0.03 or 0.5,0,0,126+math.floor(y/2)*42)
-    b.Text=text; b.Font=Enum.Font.GothamSemibold; b.TextSize=12; b.BackgroundColor3=Color3.fromRGB(48,61,80); b.TextColor3=Color3.new(1,1,1); b.Parent=panel
-    b.MouseButton1Click:Connect(function() remotes.AdminAction:FireServer(action,target.Text,value or tonumber(amount.Text) or amount.Text) end)
+command("Geld geben","GiveMoney",true); command("Item geben","GiveItem",true)
+command("Fahrzeug geben","GiveVehicle",true); command("Heilen","Heal",false)
+command("Wiederbeleben","Revive",false); command("Einfrieren","Freeze",false)
+command("Fliegen an / aus","Fly",false); command("Unsichtbar","Invisible",false)
+command("Spieler kicken","Kick",false); command("Zu Spieler teleportieren","Teleport",false)
+command("Wetter setzen","Weather",true); command("Servernachricht","Announce",true)
+local function setSpectate(targetPlayer)
+    local camera=workspace.CurrentCamera
+    if not camera then return end
+    if targetPlayer then
+        local character=targetPlayer.Character
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then camera.CameraSubject=humanoid; status.Text="Beobachte: "..targetPlayer.Name; return end
+        status.Text="Spieler hat aktuell keinen Charakter."
+    else
+        local character=player.Character
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then camera.CameraSubject=humanoid; status.Text="Beobachtung beendet." end
+    end
 end
-button("Geld geben",0,"GiveMoney")
-button("Heilen",1,"Heal")
-button("Wiederbeleben",2,"Revive")
-button("Einfrieren",3,"Freeze")
-button("Fliegen an/aus",4,"Fly")
-button("Unsichtbar",5,"Invisible")
-button("Kicken",6,"Kick")
-button("Wetter setzen",7,"Weather")
-button("Servernachricht",8,"Announce")
-button("Item geben",9,"GiveItem")
-button("Fahrzeug geben",10,"GiveVehicle")
-button("Zu Spieler teleport.",11,"Teleport")
-open.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
-remotes.AdminResult.OnClientEvent:Connect(function(result) if result.Success then print("[Real Life Admin] "..result.Action.." -> "..result.Target) end end)
+local spectate=Instance.new("TextButton"); spectate.Text="SPIELER BEOBACHTEN"; spectate.Font=Enum.Font.GothamBold; spectate.TextSize=10; spectate.TextColor3=Color3.new(1,1,1); spectate.BackgroundColor3=Color3.fromRGB(54,91,118); spectate.Parent=scroll; round(spectate,8)
+spectate.MouseButton1Click:Connect(function()
+    local name=string.lower(target.Text)
+    for _,candidate in ipairs(Players:GetPlayers()) do
+        if candidate~=player and (string.lower(candidate.Name)==name or string.lower(candidate.DisplayName)==name) then setSpectate(candidate); return end
+    end
+    status.Text="Spielername nicht gefunden."
+end)
+local stop=Instance.new("TextButton"); stop.Text="BEOBACHTUNG BEENDEN"; stop.Font=Enum.Font.GothamBold; stop.TextSize=10; stop.TextColor3=Color3.new(1,1,1); stop.BackgroundColor3=Color3.fromRGB(75,67,67); stop.Parent=scroll; round(stop,8)
+stop.MouseButton1Click:Connect(function() setSpectate(nil) end)
+local function playerLeft(leaver)
+    local camera=workspace.CurrentCamera
+    if camera and camera.CameraSubject and leaver.Character and camera.CameraSubject:IsDescendantOf(leaver.Character) then setSpectate(nil) end
+end
+Players.PlayerRemoving:Connect(playerLeft)
+remotes.AdminResult.OnClientEvent:Connect(function(result)
+    if type(result)=="table" then status.Text=tostring(result.Message or (result.Success and "Aktion erfolgreich." or "Aktion fehlgeschlagen.")) end
+end)
+toggle.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
+close.MouseButton1Click:Connect(function() panel.Visible=false end)
