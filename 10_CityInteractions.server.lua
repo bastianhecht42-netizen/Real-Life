@@ -1,15 +1,11 @@
--- Real Life | Efficient world interaction prompts
+-- REAL LIFE | Efficient ATM, shop and basic door interactions
 local RS=game:GetService("ReplicatedStorage")
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
 local configured=setmetatable({},{__mode="k"})
 local function addPrompt(part,action,text)
     local prompt=Instance.new("ProximityPrompt")
-    prompt.Name="RealLifePrompt"
-    prompt.ActionText=action
-    prompt.ObjectText=text
-    prompt.HoldDuration=0.4
-    prompt.MaxActivationDistance=10
-    prompt.RequiresLineOfSight=false
+    prompt.Name="RealLifePrompt"; prompt.ActionText=action; prompt.ObjectText=text
+    prompt.HoldDuration=0.4; prompt.MaxActivationDistance=10; prompt.RequiresLineOfSight=false
     prompt.Parent=part
     return prompt
 end
@@ -20,12 +16,13 @@ local function configurePart(obj)
     if string.find(name,"atm",1,true) or string.find(name,"geldautomat",1,true) then
         prompt=addPrompt(obj,"Benutzen","Geldautomat")
         prompt.Triggered:Connect(function(player)
-            remotes.Notify:FireClient(player,"Öffne dein Smartphone und nutze das Bank-Menü.")
+            remotes.PhoneAction:FireClient(player,{OpenTab="Bank"})
         end)
-    elseif string.find(name,"shop",1,true) or string.find(name,"kasse",1,true) then
-        prompt=addPrompt(obj,"Shop öffnen","Geschäft")
+    elseif string.find(name,"shop",1,true) or string.find(name,"kasse",1,true) or string.find(name,"laden",1,true) then
+        local shopName=obj:GetAttribute("ShopName") or "Supermarkt"
+        prompt=addPrompt(obj,"Shop öffnen",shopName)
         prompt.Triggered:Connect(function(player)
-            remotes.Notify:FireClient(player,"Das Geschäftsmenü wird an diesem Standort noch eingerichtet.")
+            remotes.PhoneAction:FireClient(player,{OpenTab="Shop",ShopName=tostring(shopName)})
         end)
     elseif string.find(name,"door",1,true) or string.find(name,"tür",1,true) or string.find(name,"garage",1,true) then
         prompt=addPrompt(obj,"Tür öffnen","Gebäude")
@@ -40,9 +37,7 @@ local function configurePart(obj)
     end
     if prompt then configured[obj]=true end
 end
-for _,obj in ipairs(workspace:GetDescendants()) do
-    configurePart(obj)
-end
+for _,obj in ipairs(workspace:GetDescendants()) do configurePart(obj) end
 workspace.DescendantAdded:Connect(function(obj)
     if obj:IsA("BasePart") then task.defer(configurePart,obj) end
 end)
