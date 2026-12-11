@@ -63,7 +63,11 @@ remotes.MoneyAction.OnServerEvent:Connect(function(player,action,amount,targetNa
         for _,candidate in ipairs(Players:GetPlayers()) do
             if string.lower(candidate.Name)==string.lower(targetName) then target=candidate; break end
         end
-        local _,targetBank=target and account(target)
+        local targetBank
+        if target then
+            local _,foundBank=account(target)
+            targetBank=foundBank
+        end
         if not target or target==player or not targetBank then
             notify(player,"Empfänger nicht gefunden oder nicht verfügbar.")
             return
