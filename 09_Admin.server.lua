@@ -152,3 +152,33 @@ remotes.AdminAction.OnServerEvent:Connect(function(player,action,targetName,valu
     end
     remotes.AdminResult:FireClient(player,{Success=success,Action=action,Target=target.Name,Message=resultMessage})
 end)
+
+
+-- Read-only audit retrieval for the authenticated admin; no client-supplied datastore keys.
+local getAudit = ServerStorage.RealLife.Functions:FindFirstChild("GetAdminAudit")
+if not getAudit then
+    getAudit = Instance.new("BindableFunction")
+    getAudit.Name = "GetAdminAudit"
+    getAudit.Parent = ServerStorage.RealLife.Functions
+end
+getAudit.OnInvoke = function(requester, limit)
+    if not requester or not isAdmin(requester) then return nil end
+    limit = math.clamp(math.floor(tonumber(limit) or 25), 1, 100)
+    local ok, entries = pcall(function() return auditStore:GetAsync("recent") end)
+    if not ok or type(entries) ~= "table" then return {} end
+    local result = {}
+    for index = 1, math.min(limit, #entries) do
+        local entry = entries[index]
+        if type(entry) == "table" then
+            table.insert(result, {
+                Actor = tostring(entry.Actor or "Unbekannt"),
+                Action = tostring(entry.Action or "Unbekannt"),
+                Target = tostring(entry.Target or "-"),
+                Detail = tostring(entry.Detail or ""):sub(1, 160),
+                Time = tonumber(entry.Time) or 0
+            })
+        end
+    end
+    return result
+end
+
