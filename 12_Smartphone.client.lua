@@ -1,97 +1,100 @@
--- Real Life | Smartphone with bank, jobs, property and inventory shortcuts
+-- REAL LIFE | Smartphone dashboard with Bank, Jobs, Immobilien and Inventar
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local player=Players.LocalPlayer
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
-local gui=Instance.new("ScreenGui"); gui.Name="RealLifePhone"; gui.ResetOnSpawn=false; gui.Parent=player:WaitForChild("PlayerGui")
-local toggle=Instance.new("TextButton"); toggle.Size=UDim2.fromOffset(58,58); toggle.Position=UDim2.new(1,-74,1,-90); toggle.Text="☎"; toggle.TextSize=28; toggle.BackgroundColor3=Color3.fromRGB(35,90,150); toggle.TextColor3=Color3.new(1,1,1); toggle.Parent=gui
-Instance.new("UICorner",toggle).CornerRadius=UDim.new(1,0)
-local panel=Instance.new("Frame"); panel.Size=UDim2.fromOffset(280,390); panel.Position=UDim2.new(1,-300,1,-500); panel.BackgroundColor3=Color3.fromRGB(18,23,32); panel.Visible=false; panel.Parent=gui
-Instance.new("UICorner",panel).CornerRadius=UDim.new(0,18)
-local title=Instance.new("TextLabel"); title.Size=UDim2.new(1,0,0,48); title.BackgroundTransparency=1; title.Text="REAL LIFE  •  SMARTPHONE"; title.TextColor3=Color3.new(1,1,1); title.Font=Enum.Font.GothamBold; title.TextSize=15; title.Parent=panel
-local function button(text,y,callback)
-    local b=Instance.new("TextButton"); b.Size=UDim2.new(1,-24,0,42); b.Position=UDim2.fromOffset(12,y); b.Text=text; b.Font=Enum.Font.GothamSemibold; b.TextSize=14
-    b.BackgroundColor3=Color3.fromRGB(39,49,65); b.TextColor3=Color3.new(1,1,1); b.Parent=panel; Instance.new("UICorner",b).CornerRadius=UDim.new(0,9); b.MouseButton1Click:Connect(callback); return b
+local gui=Instance.new("ScreenGui"); gui.Name="RealLifePhone"; gui.ResetOnSpawn=false; gui.DisplayOrder=20; gui.Parent=player:WaitForChild("PlayerGui")
+local function round(o,r) local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r or 10); c.Parent=o end
+local function label(parent,text,pos,size,fontSize,color,bold)
+    local t=Instance.new("TextLabel"); t.Position=pos; t.Size=size; t.BackgroundTransparency=1; t.Text=text; t.TextColor3=color or Color3.fromRGB(240,245,252); t.Font=bold and Enum.Font.GothamBold or Enum.Font.GothamMedium; t.TextSize=fontSize or 13; t.TextXAlignment=Enum.TextXAlignment.Left; t.TextYAlignment=Enum.TextYAlignment.Center; t.Parent=parent; return t
 end
-local function input(y,placeholder)
-    local t=Instance.new("TextBox"); t.Size=UDim2.new(1,-24,0,36); t.Position=UDim2.fromOffset(12,y); t.PlaceholderText=placeholder; t.Text=""; t.ClearTextOnFocus=false
-    t.BackgroundColor3=Color3.fromRGB(31,39,52); t.TextColor3=Color3.new(1,1,1); t.Parent=panel; Instance.new("UICorner",t).CornerRadius=UDim.new(0,8); return t
+local function button(parent,text,pos,size,callback,muted)
+    local b=Instance.new("TextButton"); b.Position=pos; b.Size=size; b.Text=text; b.TextWrapped=true; b.Font=Enum.Font.GothamSemibold; b.TextSize=12; b.TextColor3=Color3.fromRGB(245,248,255); b.BackgroundColor3=muted and Color3.fromRGB(38,48,64) or Color3.fromRGB(39,91,133); b.AutoButtonColor=true; b.Parent=parent; round(b,9); b.MouseButton1Click:Connect(callback); return b
 end
-local amount=input(56,"Betrag in €")
-button("Geld einzahlen",98,function() remotes.MoneyAction:FireServer("Deposit",tonumber(amount.Text)) end)
-button("Geld abheben",146,function() remotes.MoneyAction:FireServer("Withdraw",tonumber(amount.Text)) end)
-local target=input(194,"Spielername für Überweisung")
-button("Überweisen",234,function() remotes.MoneyAction:FireServer("Transfer",tonumber(amount.Text),target.Text) end)
-local jobWindow
-button("Berufe anzeigen / wählen",282,function()
+local toggle=Instance.new("TextButton"); toggle.Name="PhoneToggle"; toggle.AnchorPoint=Vector2.new(1,1); toggle.Position=UDim2.new(1,-14,1,-18); toggle.Size=UDim2.fromOffset(58,58); toggle.Text="PHONE"; toggle.TextSize=11; toggle.Font=Enum.Font.GothamBold; toggle.TextColor3=Color3.new(1,1,1); toggle.BackgroundColor3=Color3.fromRGB(35,105,165); toggle.Parent=gui; round(toggle,18)
+local panel=Instance.new("Frame"); panel.Name="PhonePanel"; panel.AnchorPoint=Vector2.new(1,1); panel.Position=UDim2.new(1,-12,1,-88); panel.Size=UDim2.new(0.9,0,0.72,0); panel.BackgroundColor3=Color3.fromRGB(14,20,30); panel.Visible=false; panel.Parent=gui; round(panel,18)
+local constraint=Instance.new("UISizeConstraint"); constraint.MaxSize=Vector2.new(430,610); constraint.MinSize=Vector2.new(280,360); constraint.Parent=panel
+local header=Instance.new("Frame"); header.Size=UDim2.new(1,0,0,58); header.BackgroundColor3=Color3.fromRGB(24,38,56); header.BorderSizePixel=0; header.Parent=panel; round(header,18)
+label(header,"REAL LIFE  /  SMARTPHONE",UDim2.fromOffset(16,7),UDim2.new(1,-65,0,19),13,nil,true)
+label(header,"Deine Stadt. Dein Alltag.",UDim2.fromOffset(16,29),UDim2.new(1,-65,0,17),10,Color3.fromRGB(160,183,210),false)
+local close=button(header,"×",UDim2.new(1,-44,0,10),UDim2.fromOffset(32,32),function() panel.Visible=false end,true)
+local tabs=Instance.new("Frame"); tabs.Position=UDim2.fromOffset(10,66); tabs.Size=UDim2.new(1,-20,0,38); tabs.BackgroundTransparency=1; tabs.Parent=panel
+local content=Instance.new("ScrollingFrame"); content.Position=UDim2.fromOffset(10,112); content.Size=UDim2.new(1,-20,1,-122); content.BackgroundTransparency=1; content.BorderSizePixel=0; content.ScrollBarThickness=4; content.AutomaticCanvasSize=Enum.AutomaticSize.Y; content.CanvasSize=UDim2.new(); content.Parent=panel
+local layout=Instance.new("UIListLayout"); layout.Padding=UDim.new(0,8); layout.SortOrder=Enum.SortOrder.LayoutOrder; layout.Parent=content
+local activeTab="Bank"
+local function clearContent()
+    for _,child in ipairs(content:GetChildren()) do if child:IsA("GuiObject") and child~=layout then child:Destroy() end end
+end
+local function row(textValue,description,order)
+    local box=Instance.new("Frame"); box.Size=UDim2.new(1,-4,0,58); box.BackgroundColor3=Color3.fromRGB(25,34,48); box.LayoutOrder=order or 1; box.Parent=content; round(box,10)
+    label(box,textValue,UDim2.fromOffset(11,5),UDim2.new(1,-22,0,20),12,nil,true)
+    label(box,description,UDim2.fromOffset(11,27),UDim2.new(1,-22,0,22),10,Color3.fromRGB(160,177,198),false)
+    return box
+end
+local function input(parent,placeholder,pos,size)
+    local t=Instance.new("TextBox"); t.Position=pos; t.Size=size; t.PlaceholderText=placeholder; t.Text=""; t.ClearTextOnFocus=false; t.Font=Enum.Font.GothamMedium; t.TextSize=12; t.TextColor3=Color3.new(1,1,1); t.PlaceholderColor3=Color3.fromRGB(150,160,175); t.BackgroundColor3=Color3.fromRGB(35,45,61); t.Parent=parent; round(t,8); return t
+end
+local function showBank()
+    clearContent()
+    local state={Cash=0,Bank=0}; pcall(function() state=remotes.GetMoneyState:InvokeServer() or state end)
+    row("Kontostand","Bargeld: "..tostring(state.Cash or 0).." €  •  Bank: "..tostring(state.Bank or 0).." €",1)
+    local amount=input(content,"Betrag in Euro",UDim2.fromOffset(0,0),UDim2.new(1,-4,0,40)); amount.LayoutOrder=2
+    local deposit=row("Einzahlen","Bargeld auf dein Bankkonto einzahlen",3)
+    button(deposit,"EINZAHLEN",UDim2.new(1,-112,0,11),UDim2.fromOffset(100,36),function() remotes.MoneyAction:FireServer("Deposit",tonumber(amount.Text)) end)
+    local withdraw=row("Abheben","Geld vom Bankkonto abheben",4)
+    button(withdraw,"ABHEBEN",UDim2.new(1,-112,0,11),UDim2.fromOffset(100,36),function() remotes.MoneyAction:FireServer("Withdraw",tonumber(amount.Text)) end)
+    local recipient=input(content,"Roblox-Spielername",UDim2.fromOffset(0,0),UDim2.new(1,-4,0,40)); recipient.LayoutOrder=5
+    local transfer=row("Überweisung","Sende Geld an einen Spieler",6)
+    button(transfer,"SENDEN",UDim2.new(1,-112,0,11),UDim2.fromOffset(100,36),function() remotes.MoneyAction:FireServer("Transfer",tonumber(amount.Text),recipient.Text) end)
+end
+local function showJobs()
+    clearContent()
     local ok,data=pcall(function() return remotes.GetJobState:InvokeServer() end)
-    if not ok or not data or type(data.Available)~="table" then return end
-    if jobWindow then jobWindow:Destroy() end
-    jobWindow=Instance.new("Frame")
-    jobWindow.Name="JobSelection"
-    jobWindow.Size=UDim2.fromOffset(250,320)
-    jobWindow.Position=UDim2.new(0.5,-125,0.5,-160)
-    jobWindow.BackgroundColor3=Color3.fromRGB(18,23,32)
-    jobWindow.Parent=gui
-    Instance.new("UICorner",jobWindow).CornerRadius=UDim.new(0,14)
-    local heading=Instance.new("TextLabel")
-    heading.Size=UDim2.new(1,-48,0,42)
-    heading.Position=UDim2.fromOffset(12,0)
-    heading.BackgroundTransparency=1
-    heading.Text="BERUF AUSWÄHLEN"
-    heading.TextColor3=Color3.new(1,1,1)
-    heading.Font=Enum.Font.GothamBold
-    heading.TextSize=14
-    heading.Parent=jobWindow
-    local close=Instance.new("TextButton")
-    close.Size=UDim2.fromOffset(32,32)
-    close.Position=UDim2.new(1,-38,0,5)
-    close.Text="×"
-    close.TextSize=22
-    close.BackgroundColor3=Color3.fromRGB(55,65,80)
-    close.TextColor3=Color3.new(1,1,1)
-    close.Parent=jobWindow
-    close.MouseButton1Click:Connect(function() jobWindow:Destroy(); jobWindow=nil end)
-    local list=Instance.new("ScrollingFrame")
-    list.Size=UDim2.new(1,-20,1,-58)
-    list.Position=UDim2.fromOffset(10,48)
-    list.BackgroundTransparency=1
-    list.BorderSizePixel=0
-    list.ScrollBarThickness=5
-    list.CanvasSize=UDim2.new()
-    list.AutomaticCanvasSize=Enum.AutomaticSize.Y
-    list.Parent=jobWindow
-    local layout=Instance.new("UIListLayout")
-    layout.Padding=UDim.new(0,6)
-    layout.SortOrder=Enum.SortOrder.LayoutOrder
-    layout.Parent=list
-    local names={}
-    for name in pairs(data.Available) do table.insert(names,name) end
-    table.sort(names)
-    for index,name in ipairs(names) do
-        local jobButton=Instance.new("TextButton")
-        jobButton.Name="Job_"..name
-        jobButton.Size=UDim2.new(1,-8,0,38)
-        jobButton.LayoutOrder=index
-        jobButton.Text=name.."  •  "..tostring(data.Available[name].salary or 0).." € / 5 Min."
-        jobButton.Font=Enum.Font.GothamSemibold
-        jobButton.TextSize=12
-        jobButton.BackgroundColor3=Color3.fromRGB(39,49,65)
-        jobButton.TextColor3=Color3.new(1,1,1)
-        jobButton.Parent=list
-        Instance.new("UICorner",jobButton).CornerRadius=UDim.new(0,8)
-        jobButton.MouseButton1Click:Connect(function()
-            remotes.JobAction:FireServer("Select",name)
-            jobWindow:Destroy()
-            jobWindow=nil
-        end)
+    if not ok or type(data)~="table" or type(data.Available)~="table" then row("Berufe nicht verfügbar","Bitte versuche es später erneut."); return end
+    row("Dein Beruf",tostring(data.Job or "Arbeitslos"),1)
+    local names={}; for name in pairs(data.Available) do table.insert(names,name) end; table.sort(names)
+    for i,name in ipairs(names) do
+        local info=data.Available[name]
+        local item=row(name,(tostring(info.salary or 0).." € Grundgehalt je 5 Minuten"),i+1)
+        button(item,"WÄHLEN",UDim2.new(1,-102,0,11),UDim2.fromOffset(90,36),function() remotes.JobAction:FireServer("Select",name) end)
     end
-end)
-button("Immobilien anzeigen",330,function()
+end
+local function showHomes()
+    clearContent()
     local ok,data=pcall(function() return remotes.GetHousingState:InvokeServer() end)
-    if ok and data then
-        local name="Kleines Haus"
-        if not data.Owned[name] then remotes.HousingAction:FireServer("Buy",name) else remotes.HousingAction:FireServer("Sell",name) end
+    if not ok or type(data)~="table" or type(data.Catalog)~="table" then row("Immobilien nicht verfügbar","Daten konnten nicht geladen werden."); return end
+    local names={}; for name in pairs(data.Catalog) do table.insert(names,name) end; table.sort(names)
+    row("Immobilienmarkt","Kaufe oder verkaufe eine Immobilie. Prüfe den Preis vor dem Kauf.",1)
+    for i,name in ipairs(names) do
+        local info=data.Catalog[name]; local owned=data.Owned and data.Owned[name]==true
+        local item=row(name,tostring(info.price or 0).." €  •  "..(owned and "In deinem Besitz" or "Noch verfügbar"),i+1)
+        button(item,owned and "VERKAUFEN" or "KAUFEN",UDim2.new(1,-108,0,11),UDim2.fromOffset(96,36),function()
+            remotes.HousingAction:FireServer(owned and "Sell" or "Buy",name)
+            task.delay(0.25,showHomes)
+        end,owned)
     end
-end)
-toggle.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
+end
+local function showInventory()
+    clearContent()
+    local ok,data=pcall(function() return remotes.GetInventory:InvokeServer() end)
+    if not ok or type(data)~="table" then row("Inventar nicht verfügbar","Bitte versuche es später erneut."); return end
+    local names={}; for name,count in pairs(data) do if tonumber(count) and count>0 then table.insert(names,name) end end; table.sort(names)
+    if #names==0 then row("Dein Inventar ist leer","Kaufe Waren in Geschäften oder erhalte Items."); return end
+    for i,name in ipairs(names) do
+        local item=row(name,"Anzahl: "..tostring(data[name]),i)
+        button(item,"BENUTZEN",UDim2.new(1,-108,0,11),UDim2.fromOffset(96,36),function() remotes.InventoryAction:FireServer("Use",name); task.delay(0.2,showInventory) end)
+    end
+end
+local renderers={Bank=showBank,Berufe=showJobs,Immobilien=showHomes,Inventar=showInventory}
+local function render(tab)
+    activeTab=tab
+    for _,child in ipairs(tabs:GetChildren()) do if child:IsA("TextButton") then child.BackgroundColor3=child.Name==tab and Color3.fromRGB(42,112,166) or Color3.fromRGB(34,45,61) end end
+    renderers[tab]()
+end
+for i,name in ipairs({"Bank","Berufe","Immobilien","Inventar"}) do
+    local b=button(tabs,name,UDim2.new((i-1)*0.25,2,0,0),UDim2.new(0.25,-5,1,0),function() render(name) end,true)
+    b.Name=name
+end
+toggle.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible; if panel.Visible then render(activeTab) end end)
+remotes.HousingStateUpdated.OnClientEvent:Connect(function() if panel.Visible and activeTab=="Immobilien" then showHomes() end end)
+remotes.InventoryUpdated.OnClientEvent:Connect(function() if panel.Visible and activeTab=="Inventar" then showInventory() end end)
