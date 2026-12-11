@@ -44,7 +44,7 @@ player:GetAttributeChangedSignal("AdminFlyEnabled"):Connect(function()
     setFly(player:GetAttribute("AdminFlyEnabled")==true)
 end)
 player.CharacterAdded:Connect(function()
-    if flying then task.wait(0.5); setFly(true) end
+    if player:GetAttribute("AdminFlyEnabled")==true then task.wait(0.5); setFly(true) end
 end)
 if player:GetAttribute("AdminFlyEnabled")==true then setFly(true) end
 local ok,state=pcall(function() return remotes.GetAdminState:InvokeServer() end)
