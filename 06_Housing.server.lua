@@ -24,11 +24,13 @@ remotes.HousingAction.OnServerEvent:Connect(function(p,action,property)
         if owned[p][property] then return end
         if not bank or bank.Value<price then remotes.Notify:FireClient(p,"Nicht genug Geld auf dem Konto."); return end
         bank.Value-=price; owned[p][property]=true
+        p:SetAttribute("OwnedHousesJSON",game:GetService("HttpService"):JSONEncode(owned[p]))
         remotes.MoneyStateUpdated:FireClient(p,{Cash=p.leaderstats.Cash.Value,Bank=bank.Value})
         remotes.Notify:FireClient(p,property.." gekauft.")
     elseif action=="Sell" and owned[p][property] then
         local bank=bankOf(p); if not bank then return end
         bank.Value+=math.floor(catalog[property].price*0.9); owned[p][property]=nil
+        p:SetAttribute("OwnedHousesJSON",game:GetService("HttpService"):JSONEncode(owned[p]))
         remotes.MoneyStateUpdated:FireClient(p,{Cash=p.leaderstats.Cash.Value,Bank=bank.Value})
     end
     send(p)
@@ -40,6 +42,7 @@ Players.PlayerAdded:Connect(function(p)
             return game:GetService("ServerStorage").RealLife.Functions.GetPlayerProfile:Invoke(p)
         end)
         if ok and type(profile)=="table" and type(profile.OwnedHouses)=="table" then owned[p]=profile.OwnedHouses end
+        p:SetAttribute("OwnedHousesJSON",game:GetService("HttpService"):JSONEncode(owned[p]))
         send(p)
     end)
 end)
