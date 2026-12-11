@@ -46,11 +46,13 @@ remotes.MoneyAction.OnServerEvent:Connect(function(player,action,amount,targetNa
     if not cash or not bank then notify(player,"Dein Konto ist noch nicht bereit."); return end
     if action=="Deposit" then
         if cash.Value<amount then notify(player,"Nicht genug Bargeld."); return end
+        if bank.Value>2000000000-amount then notify(player,"Dein Bankkonto hat das maximale Guthaben erreicht."); return end
         cash.Value-=amount
         bank.Value+=amount
         notify(player,amount.." € eingezahlt.")
     elseif action=="Withdraw" then
         if bank.Value<amount then notify(player,"Nicht genug Guthaben auf dem Konto."); return end
+        if cash.Value>2000000000-amount then notify(player,"Dein Bargeldbestand hat das maximale Limit erreicht."); return end
         bank.Value-=amount
         cash.Value+=amount
         notify(player,amount.." € abgehoben.")
@@ -73,6 +75,7 @@ remotes.MoneyAction.OnServerEvent:Connect(function(player,action,amount,targetNa
             return
         end
         if bank.Value<amount then notify(player,"Nicht genug Guthaben auf dem Konto."); return end
+        if targetBank.Value>2000000000-amount then notify(player,"Das Konto des Empfängers hat das maximale Guthaben erreicht."); return end
         bank.Value-=amount
         targetBank.Value+=amount
         state(target)
