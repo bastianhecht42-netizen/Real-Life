@@ -1,39 +1,48 @@
--- Real Life | Interaction prompts, ATM, shops and doors
+-- Real Life | Efficient world interaction prompts
 local RS=game:GetService("ReplicatedStorage")
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
+local configured=setmetatable({},{__mode="k"})
 local function addPrompt(part,action,text)
-    if not part:IsA("BasePart") or part:FindFirstChild("RealLifePrompt") then return end
     local prompt=Instance.new("ProximityPrompt")
-    prompt.Name="RealLifePrompt"; prompt.ActionText=action; prompt.ObjectText=text
-    prompt.HoldDuration=0.4; prompt.MaxActivationDistance=10; prompt.Parent=part
+    prompt.Name="RealLifePrompt"
+    prompt.ActionText=action
+    prompt.ObjectText=text
+    prompt.HoldDuration=0.4
+    prompt.MaxActivationDistance=10
+    prompt.RequiresLineOfSight=false
+    prompt.Parent=part
     return prompt
 end
-local function setup()
-    for _,obj in ipairs(workspace:GetDescendants()) do
-        if obj:IsA("BasePart") then
-            local n=string.lower(obj.Name)
-            if string.find(n,"atm") or string.find(n,"geldautomat") then
-                local p=addPrompt(obj,"Benutzen","Geldautomat")
-                if p then p.Triggered:Connect(function(player) remotes.Notify:FireClient(player,"Nutze dein Bank-Menü, um Geld abzuheben oder einzuzahlen.") end) end
-            elseif string.find(n,"shop") or string.find(n,"kasse") then
-                local p=addPrompt(obj,"Shop öffnen","Geschäft")
-                if p then p.Triggered:Connect(function(player) remotes.Notify:FireClient(player,"Öffne dein Smartphone und wähle den Shop.") end) end
-            elseif string.find(n,"door") or string.find(n,"tür") then
-                local p=addPrompt(obj,"Tür öffnen","Tür")
-                if p then
-                    local open=false
-                    p.Triggered:Connect(function(player)
-                        open=not open
-                        obj.CanCollide=not open
-                        obj.Transparency=open and 0.35 or 0
-                        p.ActionText=open and "Tür schließen" or "Tür öffnen"
-                    end)
-                end
-            end
-        end
+local function configurePart(obj)
+    if not obj:IsA("BasePart") or configured[obj] then return end
+    local name=string.lower(obj.Name)
+    local prompt
+    if string.find(name,"atm",1,true) or string.find(name,"geldautomat",1,true) then
+        prompt=addPrompt(obj,"Benutzen","Geldautomat")
+        prompt.Triggered:Connect(function(player)
+            remotes.Notify:FireClient(player,"Öffne dein Smartphone und nutze das Bank-Menü.")
+        end)
+    elseif string.find(name,"shop",1,true) or string.find(name,"kasse",1,true) then
+        prompt=addPrompt(obj,"Shop öffnen","Geschäft")
+        prompt.Triggered:Connect(function(player)
+            remotes.Notify:FireClient(player,"Das Geschäftsmenü wird an diesem Standort noch eingerichtet.")
+        end)
+    elseif string.find(name,"door",1,true) or string.find(name,"tür",1,true) or string.find(name,"garage",1,true) then
+        prompt=addPrompt(obj,"Tür öffnen","Gebäude")
+        local open=false
+        prompt.Triggered:Connect(function()
+            if not obj.Parent then return end
+            open=not open
+            obj.CanCollide=not open
+            obj.Transparency=open and 0.35 or 0
+            prompt.ActionText=open and "Schließen" or "Öffnen"
+        end)
     end
+    if prompt then configured[obj]=true end
 end
-task.delay(2,setup)
+for _,obj in ipairs(workspace:GetDescendants()) do
+    configurePart(obj)
+end
 workspace.DescendantAdded:Connect(function(obj)
-    if obj:IsA("BasePart") then task.defer(setup) end
+    if obj:IsA("BasePart") then task.defer(configurePart,obj) end
 end)
