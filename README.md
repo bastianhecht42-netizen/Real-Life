@@ -24,10 +24,10 @@ Dieses Repository enthält eine integrierte Basis aus 14 eigenständigen Luau-Sc
 | 08 | WeatherCity | Wetterzustände und Tageszeit |
 | 09 | Admin | servergeprüfte Owner-Aktionen, Items/Fahrzeuge vergeben, Teleport, Moderation, Wetter und Audit-Ausgabe |
 | 10 | CityInteractions | einfache ProximityPrompt-Interaktionen |
-| 11 | HUD | Geld- und Bedürfnisanzeige |
-| 12 | Smartphone | Bank-, Job- und Immobilien-Kurzmenü |
-| 13 | Vehicle UI | Fahrzeugmenü |
-| 14 | Admin UI | Admin-Dashboard und Flugsteuerung |
+| 11 | HUD | Modernes responsives Geld-, Status- und Bedürfnis-HUD |
+| 12 | Smartphone | Tabbed Dashboard für Bank, Berufe, Immobilien und Inventar |
+| 13 | Vehicle UI | Responsives Garagen- und Fahrzeugmenü |
+| 14 | Admin UI | Modernes Admin-Center, lokale Spielerbeobachtung und Diagnoseaufruf |
 
 ## Admin-Owner
 
@@ -35,7 +35,7 @@ Der Admin-Owner ist auf den exakten Roblox-Benutzernamen `ballerbasti2311` einge
 
 ## Entwicklungsstand und offene Großfunktionen
 
-Die nächste Entwicklungsstufe ist in `ROADMAP.md` festgehalten. Insbesondere sind vollständige Missionen, sichtbare Wettereffekte, Immobilien-Zugriffsrechte, kaufbare Shop-Waren, mobile Fahrphysik, Admin-Spielerbeobachtung, persistente Admin-Protokolle/Diagnosen und eine vollständige Großstadtkarte noch nicht vollständig umgesetzt.
+Die nächste Entwicklungsstufe ist in `ROADMAP.md` festgehalten. Das HUD und die Menüs wurden modernisiert; die Admin-Oberfläche enthält lokale Spielerbeobachtung und einen Diagnoseaufruf. Admin-Aktionen werden zusätzlich in einem DataStore-Protokoll (bis zu 150 letzte Einträge) gespeichert. Vollständige Missionen, sichtbare Wettereffekte, Immobilien-Zugriffsrechte, kaufbare Shop-Waren, mobile Fahrphysik und eine vollständige Großstadtkarte sind weiterhin offen.
 
 ## Wichtige Hinweise
 
