@@ -22,6 +22,7 @@ local tabs=Instance.new("Frame"); tabs.Position=UDim2.fromOffset(10,66); tabs.Si
 local content=Instance.new("ScrollingFrame"); content.Position=UDim2.fromOffset(10,112); content.Size=UDim2.new(1,-20,1,-122); content.BackgroundTransparency=1; content.BorderSizePixel=0; content.ScrollBarThickness=4; content.AutomaticCanvasSize=Enum.AutomaticSize.Y; content.CanvasSize=UDim2.new(); content.Parent=panel
 local layout=Instance.new("UIListLayout"); layout.Padding=UDim.new(0,8); layout.SortOrder=Enum.SortOrder.LayoutOrder; layout.Parent=content
 local activeTab="Bank"
+local activeShopName="Supermarkt"
 local function clearContent()
     for _,child in ipairs(content:GetChildren()) do if child:IsA("GuiObject") and child~=layout then child:Destroy() end end
 end
@@ -74,6 +75,17 @@ local function showHomes()
         end,owned)
     end
 end
+local function showShop()
+    clearContent()
+    row(activeShopName,"Waren kaufen • Bezahlung über dein Bankkonto",1)
+    local goods={{id="burger",name="Burger",price=35,desc="+25 Hunger"},{id="water",name="Wasser",price=15,desc="+35 Durst"},{id="energy_drink",name="Energy Drink",price=45,desc="+35 Energie, +10 Durst"},{id="medikit",name="Medikit",price=120,desc="+45 Gesundheit"},{id="salad_bowl",name="Salatschüssel",price=55,desc="+20 Hunger, +10 Energie"}}
+    for i,product in ipairs(goods) do
+        local item=row(product.name,product.desc.."  •  "..product.price.." €",i+1)
+        button(item,"KAUFEN",UDim2.new(1,-102,0,11),UDim2.fromOffset(90,36),function()
+            remotes.InventoryAction:FireServer("Buy",product.id)
+        end)
+    end
+end
 local function showInventory()
     clearContent()
     local ok,data=pcall(function() return remotes.GetInventory:InvokeServer() end)
@@ -85,16 +97,27 @@ local function showInventory()
         button(item,"BENUTZEN",UDim2.new(1,-108,0,11),UDim2.fromOffset(96,36),function() remotes.InventoryAction:FireServer("Use",name); task.delay(0.2,showInventory) end)
     end
 end
-local renderers={Bank=showBank,Berufe=showJobs,Immobilien=showHomes,Inventar=showInventory}
+local renderers={Bank=showBank,Berufe=showJobs,Immobilien=showHomes,Inventar=showInventory,Shop=showShop}
 local function render(tab)
     activeTab=tab
     for _,child in ipairs(tabs:GetChildren()) do if child:IsA("TextButton") then child.BackgroundColor3=child.Name==tab and Color3.fromRGB(42,112,166) or Color3.fromRGB(34,45,61) end end
     renderers[tab]()
 end
-for i,name in ipairs({"Bank","Berufe","Immobilien","Inventar"}) do
-    local b=button(tabs,name,UDim2.new((i-1)*0.25,2,0,0),UDim2.new(0.25,-5,1,0),function() render(name) end,true)
+for i,name in ipairs({"Bank","Berufe","Immobilien","Inventar","Shop"}) do
+    local b=button(tabs,name,UDim2.new((i-1)*0.2,1,0,0),UDim2.new(0.2,-3,1,0),function() render(name) end,true)
     b.Name=name
 end
 toggle.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible; if panel.Visible then render(activeTab) end end)
 remotes.HousingStateUpdated.OnClientEvent:Connect(function() if panel.Visible and activeTab=="Immobilien" then showHomes() end end)
-remotes.InventoryUpdated.OnClientEvent:Connect(function() if panel.Visible and activeTab=="Inventar" then showInventory() end end)
+remotes.InventoryUpdated.OnClientEvent:Connect(function()
+    if panel.Visible and activeTab=="Inventar" then showInventory()
+    elseif panel.Visible and activeTab=="Shop" then showShop() end
+end)
+remotes.PhoneAction.OnClientEvent:Connect(function(payload)
+    if type(payload)~="table" then return end
+    if payload.OpenTab=="Shop" or payload.OpenTab=="Bank" then
+        activeShopName=type(payload.ShopName)=="string" and payload.ShopName or "Supermarkt"
+        panel.Visible=true
+        render(payload.OpenTab)
+    end
+end)
