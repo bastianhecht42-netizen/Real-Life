@@ -22,7 +22,7 @@ Dieses Repository enthält eine integrierte Basis aus 14 eigenständigen Luau-Sc
 | 06 | Housing | Immobilienkauf und -verkauf |
 | 07 | Vehicles | Fahrzeugkauf, Ausparken und Entfernen |
 | 08 | WeatherCity | Wetterzustände und Tageszeit |
-| 09 | Admin | Owner-Tools, Moderation und Wettersteuerung |
+| 09 | Admin | servergeprüfte Owner-Aktionen, Items/Fahrzeuge vergeben, Teleport, Moderation, Wetter und Audit-Ausgabe |
 | 10 | CityInteractions | einfache ProximityPrompt-Interaktionen |
 | 11 | HUD | Geld- und Bedürfnisanzeige |
 | 12 | Smartphone | Bank-, Job- und Immobilien-Kurzmenü |
@@ -31,8 +31,9 @@ Dieses Repository enthält eine integrierte Basis aus 14 eigenständigen Luau-Sc
 
 ## Wichtige Hinweise
 
-- Der Admin-Owner ist auf den Roblox-Benutzernamen balleebasti2311 eingestellt. Die UserId wird beim Serverstart über Roblox aufgelöst. Wenn der Name falsch geschrieben ist oder nicht aufgelöst werden kann, erhält niemand automatisch Owner-Rechte.
+- Der Admin-Owner ist auf den Roblox-Benutzernamen `balleebasti2311` eingestellt. Roblox löst diesen Namen zur Laufzeit in eine UserId auf. Wenn die Auflösung fehlschlägt, werden keine Owner-Rechte vergeben. Vor dem öffentlichen Einsatz muss im Server-Output geprüft werden, ob die aufgelöste UserId wirklich zu deinem Account gehört.
 - DataStore-Speicherung muss in einem veröffentlichten Erlebnis mit aktivierten API-Services getestet werden.
 - Die Scripts erzeugen keine vollständige Großstadtkarte und ersetzen keine vorhandenen Gebäude-, Straßen- oder Fahrzeugmodelle. Immobilien und Fahrzeuge benötigen passende Inhalte in der Spielwelt.
 - Dies ist eine funktionsorientierte Grundversion. Vor einem öffentlichen Release müssen alle Systeme im Roblox-Client und auf einem Server gemeinsam getestet werden; insbesondere Fahrzeugmodelle, mobile Bedienung, Berechtigungen und Datenspeicherung.
-- Durch den GitHub-Commit selbst wurde keine Luau-Laufzeitprüfung in Roblox Studio ausgeführt.
+- Letzte Codepflege: Banktransaktionen mit Betrags-/Spamprüfung und direkter Kontosynchronisierung; Fahrzeugkäufe mit Besitzprüfung; Autosave gegen parallele Speicheraufrufe abgesichert; Admin-Aktionen serverseitig validiert und protokolliert; Flugsteuerung auch für ausgewählte Zielspieler aktiviert; Stadt-Interaktionen so geändert, dass neue Teile keinen vollständigen Workspace-Rescan auslösen.
+- Durch die GitHub-Commits wurde keine Luau-Laufzeitprüfung in Roblox Studio ausgeführt. Die Änderungen müssen in einem veröffentlichten privaten Testserver geprüft werden.
