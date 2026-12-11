@@ -23,7 +23,7 @@ local function count(player,item)
     return value and value.Value or 0
 end
 local function change(player,item,delta)
-    if not catalog[item] then return false end
+    if not catalog[item] and item~="city_keycard" then return false end
     local folder=inventory(player)
     local value=folder:FindFirstChild(item)
     if not value then value=Instance.new("IntValue"); value.Name=item; value.Parent=folder end
@@ -95,7 +95,7 @@ local function loadInventory(player)
         if ok then loaded=result end
         if type(loaded)=="table" and type(loaded.Inventory)=="table" then
             for item,amount in pairs(loaded.Inventory) do
-                if type(item)=="string" and catalog[item] and type(amount)=="number" and amount>0 then
+                if type(item)=="string" and (catalog[item] or item=="city_keycard") and type(amount)=="number" and amount>0 then
                     local folder=inventory(player)
                     local value=folder:FindFirstChild(item)
                     if not value then value=Instance.new("IntValue"); value.Name=item; value.Parent=folder end
