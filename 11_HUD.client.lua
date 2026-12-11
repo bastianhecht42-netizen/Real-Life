@@ -65,3 +65,24 @@ task.spawn(function()
         task.wait(8)
     end
 end)
+
+
+-- Player identity and connection status remain visible without covering the mobile view.
+local identity = Instance.new("TextLabel")
+identity.Name = "PlayerIdentity"
+identity.AnchorPoint = Vector2.new(0, 1)
+identity.Position = UDim2.new(0, 12, 1, -88)
+identity.Size = UDim2.fromOffset(190, 18)
+identity.BackgroundTransparency = 1
+identity.Text = "ID  " .. tostring(player.UserId)
+identity.TextColor3 = Color3.fromRGB(155, 174, 198)
+identity.Font = Enum.Font.Gotham
+identity.TextSize = 10
+identity.TextXAlignment = Enum.TextXAlignment.Left
+identity.Parent = gui
+local function refreshIdentity()
+    identity.Text = "ID  " .. tostring(player.UserId) .. "  •  " .. (player:GetAttribute("RealLifeLoaded") and "ONLINE" or "LÄDT")
+end
+player:GetAttributeChangedSignal("RealLifeLoaded"):Connect(refreshIdentity)
+refreshIdentity()
+
