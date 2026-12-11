@@ -149,3 +149,32 @@ if changedEvent and changedEvent:IsA("BindableEvent") then
     end)
 end
 
+
+
+-- Server-side inventory bridge used by admin rewards, missions and city interactions.
+local serverRoot = ServerStorage:WaitForChild("RealLife")
+local giveItemFunction = serverRoot.Functions:FindFirstChild("GivePlayerItem")
+if not giveItemFunction then
+    giveItemFunction = Instance.new("BindableFunction")
+    giveItemFunction.Name = "GivePlayerItem"
+    giveItemFunction.Parent = serverRoot.Functions
+end
+giveItemFunction.OnInvoke = function(player, item, amount)
+    if not player or player.Parent ~= Players or type(item) ~= "string" then return false end
+    amount = math.floor(tonumber(amount) or 1)
+    if amount < 1 or amount > 50 then return false end
+    if not catalog[item] and item ~= "city_keycard" then return false end
+    if count(player, item) + amount > 999 then return false end
+    for _ = 1, amount do
+        if not change(player, item, 1) then return false end
+    end
+    sync(player)
+    return true
+end
+local changedEvent = serverRoot.Events:FindFirstChild("InventoryChanged")
+if changedEvent and changedEvent:IsA("BindableEvent") then
+    changedEvent.Event:Connect(function(player)
+        if player and player.Parent == Players then sync(player) end
+    end)
+end
+
