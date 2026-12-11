@@ -10,6 +10,9 @@ local jobs = {
 }
 local active = {}
 local lastSelection = {}
+local ServerStorage = game:GetService("ServerStorage")
+local serverRoot = ServerStorage:WaitForChild("RealLife")
+local jobChanged = serverRoot.Events:FindFirstChild("JobChanged")
 remotes.GetJobState.OnServerInvoke = function(player)
     return {Job=player:GetAttribute("Job") or "Arbeitslos", Available=jobs}
 end
@@ -86,15 +89,11 @@ experienceEvent.Event:Connect(addJobExperience)
 
 
 -- Career progression and server-side job integration for future mission rewards.
-local ServerStorage = game:GetService("ServerStorage")
-local serverRoot = ServerStorage:WaitForChild("RealLife")
-local jobChanged = serverRoot.Events:FindFirstChild("JobChanged")
 if not jobChanged then
     jobChanged = Instance.new("BindableEvent")
     jobChanged.Name = "JobChanged"
     jobChanged.Parent = serverRoot.Events
 end
-local lastSelection = {}
 local function addJobExperience(player, amount)
     if not player or player.Parent ~= Players then return end
     amount = math.clamp(math.floor(tonumber(amount) or 0), 0, 1000)
