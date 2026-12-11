@@ -36,3 +36,43 @@ task.spawn(function()
         end
     end
 end)
+
+
+-- Career progression and server-side job integration for future mission rewards.
+local ServerStorage = game:GetService("ServerStorage")
+local serverRoot = ServerStorage:WaitForChild("RealLife")
+local jobChanged = serverRoot.Events:FindFirstChild("JobChanged")
+local lastSelection = {}
+local function publishJob(player, jobName)
+    player:SetAttribute("Job", jobName)
+    player:SetAttribute("JobSalary", jobs[jobName].salary)
+    if jobChanged and jobChanged:IsA("BindableEvent") then jobChanged:Fire(player, jobName) end
+    remotes.JobStateUpdated:FireClient(player, {
+        Job = jobName, Salary = jobs[jobName].salary,
+        Experience = math.max(0, math.floor(player:GetAttribute("JobExperience") or 0))
+    })
+end
+remotes.JobAction.OnServerEvent:Connect(function(player, action, jobName)
+    if action ~= "Select" or type(jobName) ~= "string" or not jobs[jobName] then return end
+    local now = os.clock()
+    if now - (lastSelection[player] or 0) < 2 then return end
+    lastSelection[player] = now
+    publishJob(player, jobName)
+end)
+Players.PlayerRemoving:Connect(function(player)
+    active[player] = nil
+    lastSelection[player] = nil
+end)
+local function addJobExperience(player, amount)
+    if not player or player.Parent ~= Players then return end
+    amount = math.clamp(math.floor(tonumber(amount) or 0), 0, 1000)
+    player:SetAttribute("JobExperience", math.clamp((player:GetAttribute("JobExperience") or 0) + amount, 0, 1000000))
+end
+local experienceEvent = serverRoot.Events:FindFirstChild("JobExperience")
+if not experienceEvent then
+    experienceEvent = Instance.new("BindableEvent")
+    experienceEvent.Name = "JobExperience"
+    experienceEvent.Parent = serverRoot.Events
+end
+experienceEvent.Event:Connect(addJobExperience)
+
