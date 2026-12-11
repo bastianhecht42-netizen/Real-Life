@@ -34,6 +34,9 @@ local function apply(player, data)
     for _, key in ipairs({"Inventory", "OwnedHouses", "OwnedVehicles"}) do
         if type(data[key]) ~= "table" then data[key] = {} end
     end
+    for model, yes in pairs(data.OwnedVehicles) do
+        if yes == true then player:SetAttribute("OwnedVehicle_" .. model, true) end
+    end
     local server = game:GetService("ServerStorage"):WaitForChild("RealLife")
     server.Events.PlayerLoaded:Fire(player)
     player:SetAttribute("RealLifeLoaded", true)
@@ -52,7 +55,26 @@ local function snapshot(player)
         local v = player:GetAttribute(key)
         if v ~= nil then data[key] = v end
     end
+    local inventory = player:FindFirstChild("RealLifeInventory")
+    if inventory then
+        data.Inventory = {}
+        for _, item in ipairs(inventory:GetChildren()) do
+            if item:IsA("IntValue") and item.Value > 0 then data.Inventory[item.Name] = item.Value end
+        end
+    end
+    local okH, houses = pcall(function() return game:GetService("HttpService"):JSONDecode(player:GetAttribute("OwnedHousesJSON") or "{}") end)
+    if okH and type(houses) == "table" then data.OwnedHouses = houses end
+    data.OwnedVehicles = {}
+    for attr, value in pairs(player:GetAttributes()) do
+        if string.sub(attr, 1, 14) == "OwnedVehicle_" and value == true then
+            data.OwnedVehicles[string.sub(attr, 15)] = true
+        end
+    end
     return copyTable(data)
+end
+local server = game:GetService("ServerStorage"):WaitForChild("RealLife")
+server.Functions.GetPlayerProfile.OnInvoke = function(player)
+    return profiles[player] and snapshot(player) or nil
 end
 local function save(player)
     local data = snapshot(player)
