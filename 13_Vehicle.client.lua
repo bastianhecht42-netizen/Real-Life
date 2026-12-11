@@ -22,7 +22,7 @@ local function addVehicle(name,price)
     local spawn=Instance.new("TextButton"); spawn.Position=UDim2.new(1,-108,0,34); spawn.Size=UDim2.fromOffset(98,23); spawn.Text="AUSPARKEN"; spawn.Font=Enum.Font.GothamBold; spawn.TextSize=10; spawn.TextColor3=Color3.new(1,1,1); spawn.BackgroundColor3=Color3.fromRGB(54,75,99); spawn.Parent=row; round(spawn,7)
     spawn.MouseButton1Click:Connect(function() remotes.VehicleAction:FireServer("Spawn",name) end)
 end
-addVehicle("Kleinwagen",12000); addVehicle("SUV",42000); addVehicle("Sportwagen",95000); addVehicle("Limousine",58000)
+addVehicle("Kleinwagen",18000); addVehicle("SUV",52000); addVehicle("Sportwagen",85000); addVehicle("Limousine",43000)
 local despawn=Instance.new("TextButton"); despawn.AnchorPoint=Vector2.new(0.5,1); despawn.Position=UDim2.new(0.5,0,1,-9); despawn.Size=UDim2.new(1,-20,0,38); despawn.Text="FAHRZEUG EINPARKEN"; despawn.Font=Enum.Font.GothamBold; despawn.TextSize=11; despawn.TextColor3=Color3.new(1,1,1); despawn.BackgroundColor3=Color3.fromRGB(120,58,58); despawn.Parent=panel; round(despawn,9)
 despawn.MouseButton1Click:Connect(function() remotes.VehicleAction:FireServer("Despawn","Kleinwagen") end)
 open.MouseButton1Click:Connect(function() panel.Visible=not panel.Visible end)
