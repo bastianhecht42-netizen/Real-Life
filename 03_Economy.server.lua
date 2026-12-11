@@ -116,3 +116,31 @@ updateMoney.OnInvoke = function(player, accountName, amount, reason)
     return true
 end
 
+
+
+-- Server-only economy bridge for jobs, rewards and approved city services.
+local serverRoot = game:GetService("ServerStorage"):WaitForChild("RealLife")
+local updateMoney = serverRoot.Functions:FindFirstChild("UpdatePlayerMoney")
+if not updateMoney then
+    updateMoney = Instance.new("BindableFunction")
+    updateMoney.Name = "UpdatePlayerMoney"
+    updateMoney.Parent = serverRoot.Functions
+end
+updateMoney.OnInvoke = function(player, accountName, amount, reason)
+    if not player or player.Parent ~= Players then return false end
+    if accountName ~= "Cash" and accountName ~= "Bank" then return false end
+    amount = tonumber(amount)
+    if not amount or amount ~= amount or amount == math.huge or amount == -math.huge then return false end
+    amount = math.floor(amount)
+    if amount == 0 or math.abs(amount) > MAX_TRANSACTION then return false end
+    local stats = player:FindFirstChild("leaderstats")
+    local balance = stats and stats:FindFirstChild(accountName)
+    if not balance then return false end
+    if amount < 0 and balance.Value < -amount then return false end
+    if amount > 0 and balance.Value > 2000000000 - amount then return false end
+    balance.Value += amount
+    notify(player, (reason and tostring(reason):sub(1, 60) or "Kontobewegung") .. ": " .. tostring(math.abs(amount)) .. " €")
+    state(player)
+    return true
+end
+
