@@ -17,13 +17,13 @@ Dieses Repository enthält eine integrierte Basis aus 14 eigenständigen Luau-Sc
 | 01 | Setup | Remotes, Ordner und Integrationsschnittstellen |
 | 02 | PlayerData | Profil, Leaderstats, 10-Sekunden-Autosave |
 | 03 | Economy | Bargeld, Bank, Einzahlen, Abheben, Überweisen |
-| 04 | InventoryNeeds | Verbrauchsitems und Bedürfnisse |
+| 04 | InventoryNeeds | Inventar, Bedürfnisse und kaufbare Basiswaren |
 | 05 | Jobs | Berufsauswahl und Gehaltszahlungen |
 | 06 | Housing | Immobilienkauf und -verkauf |
 | 07 | Vehicles | Fahrzeugkauf, Ausparken und Entfernen |
 | 08 | WeatherCity | Wetterzustände und Tageszeit |
 | 09 | Admin | servergeprüfte Owner-Aktionen, Items/Fahrzeuge vergeben, Teleport, Moderation, Wetter und Audit-Ausgabe |
-| 10 | CityInteractions | einfache ProximityPrompt-Interaktionen |
+| 10 | CityInteractions | ATM- und Shop-Prompts mit Smartphone-Verknüpfung sowie einfache Türen |
 | 11 | HUD | Modernes responsives Geld-, Status- und Bedürfnis-HUD |
 | 12 | Smartphone | Tabbed Dashboard für Bank, Berufe, Immobilien und Inventar |
 | 13 | Vehicle UI | Responsives Garagen- und Fahrzeugmenü |
@@ -35,7 +35,7 @@ Der Admin-Owner ist auf den exakten Roblox-Benutzernamen `ballerbasti2311` einge
 
 ## Entwicklungsstand und offene Großfunktionen
 
-Die nächste Entwicklungsstufe ist in `ROADMAP.md` festgehalten. Das HUD und die Menüs wurden modernisiert; die Admin-Oberfläche enthält lokale Spielerbeobachtung und einen Diagnoseaufruf. Admin-Aktionen werden zusätzlich in einem DataStore-Protokoll (bis zu 150 letzte Einträge) gespeichert. Vollständige Missionen, sichtbare Wettereffekte, Immobilien-Zugriffsrechte, kaufbare Shop-Waren, mobile Fahrphysik und eine vollständige Großstadtkarte sind weiterhin offen.
+Die nächste Entwicklungsstufe ist in `ROADMAP.md` festgehalten. Das HUD und die Menüs wurden modernisiert. Das Smartphone bietet Bank, Berufe, Immobilien, Inventar und einen Basis-Shop mit serverseitigen Käufen über das Bankkonto. ATM- und Shop-Interaktionen können das passende Smartphone-Menü öffnen. Die Admin-Oberfläche enthält lokale Spielerbeobachtung, eine Diagnoseübersicht und ein DataStore-Protokoll der letzten bis zu 150 Admin-Aktionen. Noch offen sind vollständige Missionen, sichtbare dynamische Wettereffekte, Immobilien-Zugriffsrechte, unterschiedliche spezialisierte Shops, echte mobile Fahrphysik und eine vollständige Großstadtkarte.
 
 ## Wichtige Hinweise
 
