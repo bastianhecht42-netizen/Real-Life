@@ -5,6 +5,7 @@ local ServerStorage=game:GetService("ServerStorage")
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
 local OWNER_USERNAME="balleebasti2311"
 local OWNER_USER_ID=nil
+local ownerLookupDone=false
 local admins={}
 local validItems={burger=true,water=true,energy_drink=true,medikit=true,salad_bowl=true,city_keycard=true}
 local validVehicles={Kleinwagen=true,Sportwagen=true,SUV=true,Limousine=true}
@@ -19,6 +20,7 @@ task.spawn(function()
     else
         warn("[Real Life] Owner lookup failed; no Owner rights granted. Check username spelling: "..OWNER_USERNAME)
     end
+    ownerLookupDone=true
 end)
 local function targetByName(name)
     if type(name)~="string" or name=="" then return nil end
@@ -45,7 +47,9 @@ local function giveItem(target,item)
     return true
 end
 remotes.GetAdminState.OnServerInvoke=function(player)
-    return {IsAdmin=isAdmin(player),Owner=isAdmin(player) and OWNER_USERNAME or nil}
+    local deadline=os.clock()+12
+    while not ownerLookupDone and os.clock()<deadline do task.wait(0.1) end
+    return {IsAdmin=isAdmin(player),Owner=isAdmin(player) and OWNER_USERNAME or nil,OwnerLookupReady=ownerLookupDone}
 end
 remotes.AdminAction.OnServerEvent:Connect(function(player,action,targetName,value)
     if not isAdmin(player) then
