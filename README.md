@@ -29,9 +29,16 @@ Dieses Repository enthält eine integrierte Basis aus 14 eigenständigen Luau-Sc
 | 13 | Vehicle UI | Fahrzeugmenü |
 | 14 | Admin UI | Admin-Dashboard und Flugsteuerung |
 
+## Admin-Owner
+
+Der Admin-Owner ist auf den exakten Roblox-Benutzernamen `ballerbasti2311` eingestellt. Roblox löst diesen Namen zur Laufzeit in eine UserId auf. Wenn die Auflösung fehlschlägt, werden keine Owner-Rechte vergeben. Prüfe beim ersten Test im Server-Output die ausgegebene UserId und bestätige, dass sie zu deinem Account gehört.
+
+## Entwicklungsstand und offene Großfunktionen
+
+Die nächste Entwicklungsstufe ist in `ROADMAP.md` festgehalten. Insbesondere sind vollständige Missionen, sichtbare Wettereffekte, Immobilien-Zugriffsrechte, kaufbare Shop-Waren, mobile Fahrphysik, Admin-Spielerbeobachtung, persistente Admin-Protokolle/Diagnosen und eine vollständige Großstadtkarte noch nicht vollständig umgesetzt.
+
 ## Wichtige Hinweise
 
-- Der Admin-Owner ist auf den Roblox-Benutzernamen `balleebasti2311` eingestellt. Roblox löst diesen Namen zur Laufzeit in eine UserId auf. Wenn die Auflösung fehlschlägt, werden keine Owner-Rechte vergeben. Vor dem öffentlichen Einsatz muss im Server-Output geprüft werden, ob die aufgelöste UserId wirklich zu deinem Account gehört.
 - DataStore-Speicherung muss in einem veröffentlichten Erlebnis mit aktivierten API-Services getestet werden.
 - Die Scripts erzeugen keine vollständige Großstadtkarte und ersetzen keine vorhandenen Gebäude-, Straßen- oder Fahrzeugmodelle. Immobilien und Fahrzeuge benötigen passende Inhalte in der Spielwelt.
 - Dies ist eine funktionsorientierte Grundversion. Vor einem öffentlichen Release müssen alle Systeme im Roblox-Client und auf einem Server gemeinsam getestet werden; insbesondere Fahrzeugmodelle, mobile Bedienung, Berechtigungen und Datenspeicherung.
