@@ -2,6 +2,8 @@
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local ServerStorage=game:GetService("ServerStorage")
+local DataStoreService=game:GetService("DataStoreService")
+local auditStore=DataStoreService:GetDataStore("RealLife_AdminAudit_v1")
 local remotes=RS:WaitForChild("RealLife"):WaitForChild("Remotes")
 local OWNER_USERNAME="ballerbasti2311"
 local OWNER_USER_ID=nil
@@ -31,8 +33,20 @@ end
 local function audit(actor,action,target,detail)
     local events=ServerStorage:FindFirstChild("RealLife")
     local event=events and events:FindFirstChild("Events") and events.Events:FindFirstChild("AdminAudit")
-    if event then event:Fire({Actor=actor.Name,Action=action,Target=target and target.Name or "-",Detail=tostring(detail or ""),Time=os.time()}) end
-    print(("[Real Life Admin] %s -> %s (%s) %s"):format(actor.Name,action,target and target.Name or "-",tostring(detail or "")))
+    local entry={Actor=actor.Name,ActorUserId=actor.UserId,Action=action,Target=target and target.Name or "-",TargetUserId=target and target.UserId or 0,Detail=tostring(detail or ""):sub(1,160),Time=os.time()}
+    if event then event:Fire(entry) end
+    print(("[Real Life Admin] %s -> %s (%s) %s"):format(actor.Name,action,entry.Target,entry.Detail))
+    task.spawn(function()
+        local ok,err=pcall(function()
+            auditStore:UpdateAsync("recent",function(old)
+                if type(old)~="table" then old={} end
+                table.insert(old,1,entry)
+                while #old>150 do table.remove(old) end
+                return old
+            end)
+        end)
+        if not ok then warn("[Real Life Admin] Persistent audit save failed: "..tostring(err)) end
+    end)
 end
 local function giveItem(target,item)
     if not validItems[item] then return false end
@@ -65,7 +79,20 @@ remotes.AdminAction.OnServerEvent:Connect(function(player,action,targetName,valu
         target=player
     end
     local success=false
-    if action=="GiveMoney" then
+    local resultMessage="Aktion nicht möglich."
+    if action=="Diagnostics" then
+        local descendants=workspace:GetDescendants()
+        local parts,models=0,0
+        for _,object in ipairs(descendants) do
+            if object:IsA("BasePart") then parts+=1 elseif object:IsA("Model") then models+=1 end
+        end
+        local loaded=0
+        for _,candidate in ipairs(Players:GetPlayers()) do if candidate:GetAttribute("RealLifeLoaded")==true then loaded+=1 end end
+        local remoteCount=0
+        for _,object in ipairs(remotes:GetChildren()) do if object:IsA("RemoteEvent") or object:IsA("RemoteFunction") then remoteCount+=1 end end
+        resultMessage=("Diagnose: %d Spieler (%d geladen), %d Workspace-Objekte, %d Teile, %d Modelle, %d Remotes."):format(#Players:GetPlayers(),loaded,#descendants,parts,models,remoteCount)
+        success=true
+    elseif action=="GiveMoney" then
         local amount=tonumber(value)
         if amount and amount==amount and amount>0 and amount<=10000000 then
             local stats=target:FindFirstChild("leaderstats")
@@ -119,6 +146,9 @@ remotes.AdminAction.OnServerEvent:Connect(function(player,action,targetName,valu
             success=true
         end
     end
-    if success then audit(player,action,target,value) end
-    remotes.AdminResult:FireClient(player,{Success=success,Action=action,Target=target.Name,Message=success and "Ausgeführt." or "Aktion nicht möglich."})
+    if success then
+        audit(player,action,target,value)
+        if action~="Diagnostics" then resultMessage="Ausgeführt." end
+    end
+    remotes.AdminResult:FireClient(player,{Success=success,Action=action,Target=target.Name,Message=resultMessage})
 end)
