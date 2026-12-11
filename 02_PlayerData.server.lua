@@ -141,3 +141,49 @@ game:BindToClose(function()
     while pending>0 and os.clock()<deadline do task.wait(0.1) end
     if pending>0 then warn("[Real Life] Shutdown save timed out with "..pending.." player(s) pending.") end
 end)
+
+
+-- Internal profile mutation API: only server BindableFunctions can reach this path.
+local allowedProfileFields = {Job = true, Hunger = true, Thirst = true, Energy = true}
+local setProfileField = server.Functions:FindFirstChild("SetProfileField")
+if not setProfileField then
+    setProfileField = Instance.new("BindableFunction")
+    setProfileField.Name = "SetProfileField"
+    setProfileField.Parent = server.Functions
+end
+setProfileField.OnInvoke = function(player, field, value)
+    if not player or not player:IsA("Player") or profiles[player] == nil then return false end
+    if not allowedProfileFields[field] then return false end
+    if field == "Job" then
+        if type(value) ~= "string" or #value > 40 then return false end
+        player:SetAttribute(field, value)
+    else
+        local number = tonumber(value)
+        if not number or number ~= number or number == math.huge then return false end
+        player:SetAttribute(field, math.clamp(number, 0, 100))
+    end
+    profiles[player][field] = player:GetAttribute(field)
+    return true
+end
+local function validateProfile(player)
+    local data = profiles[player]
+    if not data then return false end
+    for _, field in ipairs({"Cash", "Bank"}) do
+        local stat = player:FindFirstChild("leaderstats") and player.leaderstats:FindFirstChild(field)
+        if not stat or not stat:IsA("IntValue") then return false end
+        stat.Value = math.clamp(math.floor(tonumber(stat.Value) or 0), 0, 2000000000)
+    end
+    for _, field in ipairs({"Hunger", "Thirst", "Energy"}) do
+        player:SetAttribute(field, math.clamp(tonumber(player:GetAttribute(field)) or 100, 0, 100))
+    end
+    return true
+end
+Players.PlayerAdded:Connect(function(player)
+    task.delay(2, function()
+        if player.Parent == Players and profiles[player] then
+            validateProfile(player)
+            player:SetAttribute("RealLifeProfileReady", true)
+        end
+    end)
+end)
+
